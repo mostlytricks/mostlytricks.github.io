@@ -1,16 +1,14 @@
 // publishing/specimens.js — the three interactive specimens.
 //
 // A specimen is a small canvas experiment: the Orbital Sandbox, the Signal
-// Garden and the Trace Atlas. Each one is drawn in three places:
-//   1. drawPreview()  the small live preview on its card in index.html
-//   2. showDemo()     its panel, with the stage and the controls
-//   3. startDemo()    the experiment itself, running inside that panel
-// A specimen opens from any button that carries `data-demo="<key>"` (the cards
-// in index.html, and the hangar station's list in stations.js), and has the
-// route `#experiment/<key>`. The key is the property name in `demoInfo`.
+// Garden and the Trace Atlas. Each one is made in two steps:
+//   1. showDemo()     its panel, with the stage and the controls
+//   2. startDemo()    the experiment itself, running inside that panel
+// A specimen opens from any button that carries `data-demo="<key>"` (the
+// hangar station's list in stations.js), and has the route `#experiment/<key>`. The key is the property name in `demoInfo`.
 //
 // Domain: publishing. Rules: .gravity/publishing/SPEC.md.
-//   - These are DEMO specimens. Each panel ends with a note that says what the
+//   - These are small toys, not projects. Each panel ends with a note that says what the
 //     specimen is and what it is not.
 //   - The orbital sandbox is a visual toy, not a solver: one fixed central
 //     mass, bodies that do not attract each other, a softened distance.
@@ -27,10 +25,10 @@
 //   add                                the label of the action button
 // The atlas has no slider and no action button: topic buttons take their place.
 export const demoInfo = {
-  // EX–001 — a fixed central mass and a few bodies.
+  // a fixed central mass and a few bodies.
   orbit: {
     title: 'Orbital Sandbox',
-    kicker: 'EX–001 / SIMULATION',
+    kicker: 'TOY / SIMULATION',
     description: 'A fixed central mass. A few small bodies. Change the attraction or add a body and see what happens.',
     label: 'Central attraction',
     min: 20,
@@ -40,10 +38,10 @@ export const demoInfo = {
     hint: 'Click the field to add a body. Space pauses the simulation.',
     add: 'Add a body',
   },
-  // EX–002 — nine layered waves.
+  // nine layered waves.
   signal: {
     title: 'Signal Garden',
-    kicker: 'EX–002 / GENERATIVE SYSTEM',
+    kicker: 'TOY / GENERATIVE SYSTEM',
     description: 'Nine overlapping waveforms. Tune their density to move between a quiet pattern and a restless interference field.',
     label: 'Wave density',
     min: 10,
@@ -53,10 +51,10 @@ export const demoInfo = {
     hint: 'Change the density, or plant a new arrangement of waves.',
     add: 'Plant new seed',
   },
-  // EX–003 — a small map of linked topics.
+  // a small map of linked topics.
   atlas: {
     title: 'Trace Atlas',
-    kicker: 'EX–003 / KNOWLEDGE EXPLORER',
+    kicker: 'TOY / KNOWLEDGE EXPLORER',
     description: 'An idea is rarely alone. Select a node to follow the connections between systems, interfaces, and the questions they raise.',
     hint: 'Select a node in the map, or use the topic buttons below.',
   },
@@ -115,7 +113,7 @@ export function showDemo(panel, id) {
     `<span class="canvas-hint">${demo.hint}</span>`,
     '</div>',
     id === 'atlas' ? ATLAS_CONTROLS : sliderControls(demo),
-    `<p class="demo-note">Demo specimen for this outpost. ${honestyNote(id)}</p>`,
+    `<p class="demo-note">A small toy made for this outpost. ${honestyNote(id)}</p>`,
   ].join('');
 }
 
@@ -133,67 +131,6 @@ function prepareCanvas(canvas) {
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
   return { ctx, w: rect.width, h: rect.height };
-}
-
-/**
- * Draw one frame of a card preview. Which preview is read from the canvas's
- * `data-preview` attribute. The shell's atmosphere loop calls this for every
- * preview on screen, with a clock that stops while motion is paused.
- *
- * @param {HTMLCanvasElement} canvas
- * @param {number} time  the preview clock; 0 gives the still frame
- */
-export function drawPreview(canvas, time = 0) {
-  const { ctx, w, h } = prepareCanvas(canvas);
-  const kind = canvas.dataset.preview;
-  if (kind === 'orbit') {
-    // Three tilted orbit rings, a sun, and one body travelling on each ring.
-    ctx.strokeStyle = '#97748d55';
-    for (const scale of [0.23, 0.35, 0.46]) {
-      ctx.beginPath();
-      ctx.ellipse(w * 0.5, h * 0.5, w * scale, h * scale * 0.55, -0.3, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#ffbc7d';
-    ctx.beginPath();
-    ctx.arc(w * 0.5, h * 0.5, 12, 0, Math.PI * 2);
-    ctx.fill();
-    [0.23, 0.35, 0.46].forEach((scale, i) => {
-      // Outer bodies move more slowly, and each starts at its own angle.
-      const a = time * 0.3 / (i + 1) + i * 2.2;
-      const x = w * 0.5 + Math.cos(a) * w * scale;
-      const y = h * 0.5 + Math.sin(a) * h * scale * 0.55;
-      ctx.fillStyle = ['#9bcdd5', '#b79be6', '#edb68b'][i];
-      ctx.beginPath();
-      ctx.arc(x, y, 4 + i, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (kind === 'signal') {
-    // Nine stacked waves; each is a slow wave with a faster ripple on top.
-    for (let row = 0; row < 9; row++) {
-      ctx.strokeStyle = `rgba(141,216,205,${0.2 + row * 0.06})`;
-      ctx.beginPath();
-      for (let x = 30; x < w - 30; x += 3) {
-        const y = h * 0.3 + row * 11 + Math.sin(x / 36 + row * 0.45 + time * 0.3) * 17 + Math.sin(x / 14 - time * 0.4) * 5;
-        x === 30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  } else {
-    // The atlas: a still star of nodes around one centre. The first point is the centre.
-    const points = [[0.5, 0.5], [0.3, 0.35], [0.7, 0.27], [0.8, 0.64], [0.57, 0.79], [0.26, 0.7], [0.17, 0.45], [0.46, 0.2], [0.74, 0.8]];
-    ctx.strokeStyle = '#927aad66';
-    points.slice(1).forEach(([x, y]) => {
-      ctx.beginPath();
-      ctx.moveTo(w * 0.5, h * 0.5);
-      ctx.lineTo(x * w, y * h);
-      ctx.stroke();
-    });
-    points.forEach(([x, y], i) => {
-      ctx.fillStyle = i === 0 ? '#ffbc7d' : '#b29bd8';
-      ctx.fillRect(x * w - 3, y * h - 3, i === 0 ? 8 : 5, i === 0 ? 8 : 5);
-    });
-  }
 }
 
 /** The topics of the Trace Atlas. `x`, `y` are fractions of the map; `links` are indexes into this list. */

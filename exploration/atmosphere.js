@@ -1,14 +1,13 @@
 // exploration/atmosphere.js — motion and sound: the parts of the outpost that move or hum.
 //
-//   motion   the "Pause atmosphere" button, the visitor's reduced-motion
-//            preference, and the loop that keeps the card previews moving
+//   motion   the "Pause atmosphere" button and the visitor's reduced-motion
+//            preference
 //   sound    the "Sound" button and its quiet drone
 // Both are extras. Sound is off until the visitor asks for it. Motion starts
 // paused for a visitor who prefers reduced motion, and can always be paused.
 //
 // Domain: exploration. Rules: .gravity/exploration/SPEC.md.
 
-import { drawPreview } from '../publishing/specimens.js';
 import { preferences, setMotionPaused, subscribePreferences } from './preferences.js';
 
 // ---- motion ----------------------------------------------------------------
@@ -28,27 +27,6 @@ function setMotion(paused) {
   motionButton.innerHTML = paused
     ? 'Resume atmosphere <span aria-hidden="true">▷</span>'
     : 'Pause atmosphere <span aria-hidden="true">Ⅱ</span>';
-}
-
-// ---- the card previews -----------------------------------------------------
-
-/** The three preview canvases in the experiment catalog. */
-const previews = [...document.querySelectorAll('[data-preview]')];
-let previewTime = 0;   // the previews' own clock; it stands still while motion is paused
-let lastPreview = 0;   // when the previews were last redrawn
-
-function animatePreviews(time) {
-  // About 14 redraws a second is enough for slow ambient motion.
-  if (time - lastPreview > 70) {
-    if (!document.hidden && !atmospherePaused) previewTime += 0.07;
-    previews.forEach(c => {
-      // Redraw only the previews that are on screen. Redrawing also re-fits a canvas whose card has changed size.
-      const r = c.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < innerHeight) drawPreview(c, previewTime);
-    });
-    lastPreview = time;
-  }
-  requestAnimationFrame(animatePreviews);
 }
 
 // ---- sound -----------------------------------------------------------------
@@ -92,14 +70,11 @@ async function toggleAudio() {
   }
 }
 
-/** Set up motion, start the previews, and wire the sound button. Call once, at start-up. */
+/** Set up motion and wire the sound button. Call once, at start-up. */
 export function initAtmosphere() {
   setMotion(atmospherePaused);
   motionButton.addEventListener('click', () => setMotionPaused(!atmospherePaused));
   subscribePreferences(({ paused }) => setMotion(paused));
-
-  previews.forEach(c => drawPreview(c));
-  requestAnimationFrame(animatePreviews);
 
   audioButton.addEventListener('click', toggleAudio);
   // Go quiet while the tab is hidden, and come back when it returns.

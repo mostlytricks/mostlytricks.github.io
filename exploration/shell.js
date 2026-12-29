@@ -1,13 +1,13 @@
-// exploration/shell.js — the panel shell: one dialog, three kinds of route.
+// exploration/shell.js — the panel shell: one dialog, four kinds of route.
 //
-// Everything a visitor can open (a station, a field note, a specimen) opens in
+// Everything a visitor can open (a station, a project, a field note, a specimen) opens in
 // the same native <dialog>. This file owns that dialog and the ways in and out:
-//   routes      #station/<id>   #note/<id>   #experiment/<id>
+//   routes      #station/<id>   #project/<id>   #note/<id>   #experiment/<id>
 //   history     opening a panel adds a history entry; Back and Forward reopen or close it
 //   focus       the panel's title takes focus on open; focus returns to the opener on close
 //   page title  follows the open panel
 // The scene's stations are one way in, and they are ordinary buttons. The
-// header and the catalog sections open the same specimen, note and operator
+// header and the project cards open the same operator and project
 // panels without the scene.
 //
 // The shell does not know what a panel says. Publishing fills it: the shell
@@ -17,6 +17,7 @@
 
 import { stationContent, showStation } from '../publishing/stations.js';
 import { articles, showArticle } from '../publishing/notes.js';
+import { projects, showProject } from '../publishing/projects.js';
 import { demoInfo, showDemo, startDemo } from '../publishing/specimens.js';
 import { preferences } from './preferences.js';
 
@@ -29,19 +30,20 @@ const panel = {
 };
 
 let cleanupDemo = () => {};     // stops the running specimen; does nothing when none runs
-let pageAnchor = '';            // the section anchor (#experiments, …) the visitor was at before a panel opened
+let pageAnchor = '';            // the section anchor (#projects) the visitor was at before a panel opened
 let previouslyFocused = null;   // the control that opened the panel, to return focus to
 
 /**
  * Read the address bar. Returns the route it names, or null when the hash is a
  * section anchor, empty, or names something that does not exist.
  *
- * @returns {{kind: 'station'|'note'|'experiment', id: string} | null}
+ * @returns {{kind: 'station'|'project'|'note'|'experiment', id: string} | null}
  */
 function routeFromHash() {
   const hash = location.hash.slice(1);
   const [kind, id] = hash.split('/');
   if (kind === 'station' && stationContent[id]) return { kind, id };
+  if (kind === 'project' && projects[id]) return { kind, id };
   if (kind === 'note' && articles[id]) return { kind, id };
   if (kind === 'experiment' && demoInfo[id]) return { kind, id };
   return null;
@@ -50,7 +52,7 @@ function routeFromHash() {
 /**
  * Open a panel, or replace the one that is open.
  *
- * @param {'station'|'note'|'experiment'} kind
+ * @param {'station'|'project'|'note'|'experiment'} kind
  * @param {string} id
  * @param {boolean} [push]  add a history entry. False when the address bar already names this route (a deep link, Back, Forward).
  */
@@ -64,6 +66,7 @@ function openRoute(kind, id, push = true) {
     previouslyFocused = document.activeElement;
   }
   if (kind === 'station') showStation(panel, id);
+  else if (kind === 'project') showProject(panel, id);
   else if (kind === 'note') showArticle(panel, id);
   else showDemo(panel, id);
   if (push) history.pushState(null, '', `#${kind}/${id}`);
@@ -95,12 +98,14 @@ export function initShell() {
   });
 
   // One listener for every opener on the page, including the buttons publishing
-  // writes into a panel: `data-open` is a station, `data-demo` a specimen, `data-article` a note.
+  // writes into a panel: `data-open` is a station, `data-project` a project, `data-demo` a specimen, `data-article` a note.
   document.addEventListener('click', event => {
     const station = event.target.closest('[data-open]');
+    const project = event.target.closest('[data-project]');
     const demo = event.target.closest('[data-demo]');
     const article = event.target.closest('[data-article]');
     if (station) openRoute('station', station.dataset.open);
+    else if (project) openRoute('project', project.dataset.project);
     else if (demo) openRoute('experiment', demo.dataset.demo);
     else if (article) openRoute('note', article.dataset.article);
   });

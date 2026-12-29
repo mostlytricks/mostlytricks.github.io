@@ -6,17 +6,18 @@
   build step, so each section below is labelled with its owner:
     exploration   <head>, the site header, the outpost scene, the site footer,
                   the dialog, the announcer
-    publishing    the experiment catalog, the field-note index, the operator strip
+    publishing    the project cards, the operator strip
   Rules: .gravity/exploration/SPEC.md and .gravity/publishing/SPEC.md.
 
   How a control opens a panel. exploration/shell.js listens for all three:
     data-open="<key>"      a station      route #station/<key>      content: publishing/stations.js
-    data-demo="<key>"      a specimen     route #experiment/<key>   content: publishing/specimens.js
+    data-project="<key>"   a project      route #project/<key>      content: publishing/projects.js
+    data-demo="<key>"      a small toy    route #experiment/<key>   content: publishing/specimens.js
     data-article="<key>"   a field note   route #note/<key>         content: publishing/notes.js
-  The stations are ordinary buttons. Every specimen and every note can also be
-  opened from the catalog sections, without the scene.
+  The stations are ordinary buttons. Every project can also be opened from its
+  card, without the scene. No field note is published yet.
 
-  The ids `experiments`, `field-notes` and `station-dialog` are checked by
+  The ids `projects` and `station-dialog` are checked by
   scripts/check.mjs: the navigation and the shell depend on them.
 
   Whitespace: the content of a button, a link, a heading or a paragraph is kept
@@ -38,15 +39,14 @@
 </head>
 <body>
   <!-- exploration: the skip link. First in the tab order; it jumps past the scene to the catalog. -->
-  <a class="skip-link" href="#experiments">Skip to experiments</a>
+  <a class="skip-link" href="#projects">Skip to projects</a>
 
   <!-- exploration: the site header — brand, main navigation, sound button.
        Sound is off until the visitor presses the button (exploration/atmosphere.js). -->
   <header class="site-header">
     <a class="brand" href="#" aria-label="Waystation home"><span class="brand-mascot gravi-mark" aria-hidden="true"><img data-gravi-fallback src="assets/gravi/actions/moonstone/idle.png" alt="" width="80" height="48"><canvas data-gravi-companion width="40" height="24" hidden></canvas></span><span>WAYSTATION<span class="brand-sub">PERSONAL RESEARCH OUTPOST</span></span></a>
     <nav aria-label="Main navigation">
-      <a href="#experiments">Experiments</a>
-      <a href="#field-notes">Field notes</a>
+      <a href="#projects">Projects</a>
       <a href="gravi.html">Gravi</a>
       <button data-open="operator">The operator</button>
     </nav>
@@ -72,8 +72,8 @@
              on a small screen they become a grid under the artwork. Each `data-open` is a key in publishing/stations.js. -->
         <div class="stations" aria-label="Explore the research outpost">
           <button class="station station-observatory" data-open="operator"><span class="station-dot"><span>01</span></span><span class="station-label">Observation deck<small>Meet the operator</small></span></button>
-          <button class="station station-lab" data-open="hangar"><span class="station-dot"><span>02</span></span><span class="station-label">Experiment hangar<small>Things you can play with</small></span></button>
-          <button class="station station-archive" data-open="archive"><span class="station-dot"><span>03</span></span><span class="station-label">Field-note archive<small>Ideas worth keeping</small></span></button>
+          <button class="station station-lab" data-open="hangar"><span class="station-dot"><span>02</span></span><span class="station-label">Experiment hangar<small>Things I'm building</small></span></button>
+          <button class="station station-archive" data-open="archive"><span class="station-dot"><span>03</span></span><span class="station-label">Field-note archive<small>Nothing filed yet</small></span></button>
           <button class="station station-relay" data-open="relay"><span class="station-dot"><span>04</span></span><span class="station-label">The relay<small>What's on my mind</small></span></button>
         </div>
         <div class="world-bottom">
@@ -91,7 +91,7 @@
           <span class="mono">LATEST TRANSMISSION</span>
           <span>“The interesting part is usually the part that doesn't work yet.”</span>
         </div>
-        <a class="explore-link" href="#experiments">Explore the work <span aria-hidden="true">↓</span></a>
+        <a class="explore-link" href="#projects">Explore the work <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -101,88 +101,64 @@
       <div class="gravi-preferences"><label for="site-gravi-theme">Gravi palette</label><select id="site-gravi-theme" data-gravi-theme disabled><option value="moonstone">Moonstone</option></select><button data-gravi-motion type="button" aria-pressed="true" disabled>Resume motion</button><a href="gravi.html">Meet Gravi <span aria-hidden="true">↗</span></a></div>
     </section>
 
-    <!-- publishing: the experiment catalog. One card per specimen in publishing/specimens.js.
-         Each card opens its specimen twice over: the preview button and the text button.
-         The cards are SAMPLE content and say so ("DEMO SPECIMEN").
-         A <canvas data-preview> is drawn by drawPreview(); the hangar station lists the same three. -->
-    <section class="content-section experiments-section" id="experiments" aria-labelledby="experiments-title">
+    <!-- publishing: the project cards. One card per record in publishing/projects.js.
+         Each card opens its project twice over: the picture and the text button.
+         The hangar station lists the same three, and the small toys of publishing/specimens.js. -->
+    <section class="content-section experiments-section" id="projects" aria-labelledby="projects-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">02 / EXPERIMENT HANGAR</p>
-          <h2 id="experiments-title">Small builds. <span>Open possibilities.</span></h2>
+          <h2 id="projects-title">Small builds. <span>Open possibilities.</span></h2>
         </div>
-        <span class="section-meta">03 INTERACTIVE SPECIMENS</span>
+        <span class="section-meta">03 PROJECTS</span>
       </div>
       <div class="project-grid">
         <article class="project-card">
-          <button class="project-preview orbit-preview" data-demo="orbit" aria-label="Launch Orbital Sandbox"><canvas data-preview="orbit" aria-hidden="true"></canvas><span class="preview-index">EX–001</span><span class="preview-launch">Run experiment <span aria-hidden="true">↗</span></span></button>
+          <button class="project-preview drift-preview" data-project="drift" aria-label="About Drift"><img src="assets/projects/drift-card.jpg" alt="" width="590" height="570" loading="lazy"><span class="preview-index">01</span><span class="preview-launch">Look closer <span aria-hidden="true">↗</span></span></button>
           <div class="project-copy">
             <div class="project-meta">
-              <span class="project-type">SIMULATION</span>
-              <span class="sample-label">DEMO SPECIMEN</span>
+              <span class="project-type">WEATHER EXPLORER</span>
             </div>
-            <h3>Orbital Sandbox</h3>
-            <p>A few bodies, one attractive force, and an unreasonable amount of possibility.</p>
+            <h3>Drift</h3>
+            <p>Turn the globe, pick a place, and read its next few hours.</p>
             <div class="project-bottom">
-              <span>Canvas · Physics</span>
-              <button data-demo="orbit">Open sandbox <span aria-hidden="true">+</span></button>
+              <span>3D globe · Weather</span>
+              <button data-project="drift">See Drift <span aria-hidden="true">+</span></button>
             </div>
           </div>
         </article>
         <article class="project-card">
-          <button class="project-preview signal-preview" data-demo="signal" aria-label="Launch Signal Garden"><canvas data-preview="signal" aria-hidden="true"></canvas><span class="preview-index">EX–002</span><span class="preview-launch">Run experiment <span aria-hidden="true">↗</span></span></button>
+          <button class="project-preview gravity-preview" data-project="gravity" aria-label="About gravity"><img src="assets/projects/gravity-mark.svg" alt="" width="256" height="256" loading="lazy"><span class="preview-index">02</span><span class="preview-launch">Look closer <span aria-hidden="true">↗</span></span></button>
           <div class="project-copy">
             <div class="project-meta">
-              <span class="project-type">GENERATIVE SYSTEM</span>
-              <span class="sample-label">DEMO SPECIMEN</span>
+              <span class="project-type">PROTOCOL</span>
             </div>
-            <h3>Signal Garden</h3>
-            <p>Find the pattern hiding inside the noise. A small playground for emergent signals.</p>
+            <h3>gravity</h3>
+            <p>Keeps a codebase coherent while AI agents change it.</p>
             <div class="project-bottom">
-              <span>Signals · Generative</span>
-              <button data-demo="signal">Tune the signal <span aria-hidden="true">+</span></button>
+              <span>AI agents · Codebases</span>
+              <button data-project="gravity">What it does <span aria-hidden="true">+</span></button>
             </div>
           </div>
         </article>
         <article class="project-card">
-          <button class="project-preview atlas-preview" data-demo="atlas" aria-label="Launch Trace Atlas"><canvas data-preview="atlas" aria-hidden="true"></canvas><span class="preview-index">EX–003</span><span class="preview-launch">Run experiment <span aria-hidden="true">↗</span></span></button>
+          <button class="project-preview gravi-preview" data-project="gravi" aria-label="About Gravi"><img src="assets/gravi/actions/moonstone/idle.svg" alt="" width="320" height="192" loading="lazy"><span class="preview-index">03</span><span class="preview-launch">Look closer <span aria-hidden="true">↗</span></span></button>
           <div class="project-copy">
             <div class="project-meta">
-              <span class="project-type">KNOWLEDGE EXPLORER</span>
-              <span class="sample-label">DEMO SPECIMEN</span>
+              <span class="project-type">PIXEL MASCOT</span>
             </div>
-            <h3>Trace Atlas</h3>
-            <p>Follow an idea through its connections. Sometimes the detour is the discovery.</p>
+            <h3>Gravi</h3>
+            <p>Two eyes, one orbit, and hands that speak code.</p>
             <div class="project-bottom">
-              <span>Graphs · Exploration</span>
-              <button data-demo="atlas">Follow a trace <span aria-hidden="true">+</span></button>
+              <span>Pixel art · 40×24</span>
+              <button data-project="gravi">Say hello <span aria-hidden="true">+</span></button>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- publishing: the field-note index. One row per note in publishing/notes.js.
-         The rows are SAMPLE entries and say so. The archive station lists the same three. -->
-    <section class="content-section notes-section" id="field-notes" aria-labelledby="notes-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">03 / FIELD-NOTE ARCHIVE</p>
-          <h2 id="notes-title">Things learned <span>along the way.</span></h2>
-        </div>
-        <span class="section-meta">A WORKING NOTEBOOK</span>
-      </div>
-      <div class="notes-layout">
-        <div class="archive-intro"><span class="archive-symbol" aria-hidden="true">[ : ]</span><p>No grand theories.<br>Just observations from<br>building things.</p><span class="mono">SAMPLE ENTRIES / VOL. 01</span></div>
-        <div class="note-list">
-          <button class="note-row" data-article="constraints"><span class="note-number">001</span><span class="note-main"><span class="note-category">SYSTEMS / DESIGN</span><span class="note-title">The useful kind of constraint</span><span class="note-excerpt">A smaller possibility space can make a better experiment.</span></span><span class="note-reading">3 MIN<span aria-hidden="true">↗</span></span></button>
-          <button class="note-row" data-article="maps"><span class="note-number">002</span><span class="note-main"><span class="note-category">INTERFACES / EXPLORATION</span><span class="note-title">When an interface becomes a place</span><span class="note-excerpt">What spatial navigation gives us, and what it asks in return.</span></span><span class="note-reading">4 MIN<span aria-hidden="true">↗</span></span></button>
-          <button class="note-row" data-article="simulation"><span class="note-number">003</span><span class="note-main"><span class="note-category">CODE / SIMULATION</span><span class="note-title">A little universe in a render loop</span><span class="note-excerpt">Making an orbital toy stable enough to be interesting.</span></span><span class="note-reading">4 MIN<span aria-hidden="true">↗</span></span></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- publishing: the operator strip. A second, ordinary way to the operator panel. Sample copy. -->
+    <!-- publishing: the operator strip. A second, ordinary way to the operator panel. -->
     <section class="operator-strip">
       <p class="eyebrow">04 / A NOTE FROM THE OPERATOR</p>
       <div>
@@ -193,11 +169,11 @@
     </section>
   </main>
 
-  <!-- exploration: the site footer. "DEMO EDITION" marks the whole site as a demo. -->
+  <!-- exploration: the site footer. -->
   <footer class="site-footer">
     <a class="footer-brand" href="#">✳ WAYSTATION</a>
     <span>A personal corner of a very large universe.</span>
-    <span class="mono">FIRST CONTACT / DEMO EDITION</span>
+    <span class="mono">FIRST CONTACT</span>
   </footer>
 
   <!-- exploration: the one dialog every panel opens in (exploration/shell.js).

@@ -216,7 +216,8 @@ h2{font-size:2rem;line-height:1.25;font-weight:400;letter-spacing:-1px;margin:0}
 h2 span{color:var(--muted)}
 .section-meta{font-size:0.625rem;letter-spacing:1px;color:#9b90ab;padding-bottom:7px}
 
-/* Experiment catalog: the three specimen cards and their previews */
+/* Project cards and their pictures */
+.experiments-section{padding-bottom:100px}
 .project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .project-card{border:1px solid var(--line);background:#14151f;transition:transform .25s,border-color .25s;min-width:0}
 .project-card:hover{transform:translateY(-5px);border-color:#615069}
@@ -230,10 +231,13 @@ h2 span{color:var(--muted)}
   border-bottom:1px solid var(--line);
   text-align:left
 }
-.project-preview canvas{display:block;width:100%;height:100%;pointer-events:none}
-.orbit-preview{background:radial-gradient(ellipse at 45% 45%,#30243a,#191927 75%)}
-.signal-preview{background:linear-gradient(135deg,#162b2d,#191a28)}
-.atlas-preview{background:radial-gradient(ellipse at center,#27213c,#191827)}
+.project-preview img{display:block;width:100%;height:100%;pointer-events:none}
+.drift-preview{background:#050b12}
+.drift-preview img{object-fit:cover}
+.gravity-preview{background:radial-gradient(ellipse at 45% 45%,#30243a,#191927 75%)}
+.gravity-preview img{object-fit:contain;padding:22%}
+.gravi-preview{background:radial-gradient(ellipse at center,#27213c,#191827)}
+.gravi-preview img{object-fit:contain;padding:12%;image-rendering:pixelated}
 .preview-index{position:absolute;top:17px;left:20px;font:0.625rem var(--mono);letter-spacing:1.5px;color:#a193b1}
 .preview-launch{
   position:absolute;
@@ -353,7 +357,17 @@ dialog::backdrop{background:#080913c9;backdrop-filter:blur(9px)}
 .operator-facts small{font:0.625rem var(--mono);letter-spacing:.8px;color:var(--lavender)}
 .operator-facts p{font-size:0.875rem;color:var(--muted)}
 
-/* The note that marks sample content */
+/* The note that says what a toy is */
+/* A project's panel: its picture, its story and the small print */
+.project-figure{margin:28px 0;border:1px solid var(--line);background:#0c0d15;display:flex;justify-content:center}
+.project-figure img{display:block;width:100%;height:auto}
+.project-figure .project-mark{width:min(240px,60%);margin:40px 0}
+.project-figure .project-pixels{image-rendering:pixelated}
+.project-story{font-size:1.0625rem;line-height:1.7;max-width:650px;color:#d6cbdc}
+.project-link{color:var(--amber)}
+.project-foot{font-size:.8125rem;line-height:1.7;color:var(--muted);margin:25px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.project-foot a{color:inherit}
+.hangar-toys{font-size:1.125rem;font-weight:400;margin:34px 0 14px;color:var(--lavender)}
 .demo-note{font:0.6875rem/1.7 var(--mono);padding:14px 18px;background:#bda0e610;border-left:2px solid #ab8bd6;color:#c1b0d0;margin:25px 0 0}
 
 /* Reading view: a field note. Quiet on purpose: one narrow column. */
@@ -497,6 +511,7 @@ input[type=range]{width:100%;accent-color:var(--amber);height:24px}
   .project-bottom{flex-direction:row;font-size:0.625rem}
   .project-bottom button{font-size:0.625rem}
   .preview-launch{opacity:1;transform:none}
+  .experiments-section{padding-bottom:65px}
   .notes-section{padding-bottom:65px}
   .notes-layout{grid-template-columns:1fr;gap:18px}
   .archive-intro{display:none}
