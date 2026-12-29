@@ -1,0 +1,697 @@
+/* style.css — the outpost site's one stylesheet.
+ *
+ * Visual intent, tokens and type: .gravity/DESIGN.md.
+ * Rules: .gravity/exploration/SPEC.md.
+ *
+ * READ THIS BEFORE MOVING A RULE. Source order decides in this file. It is a
+ * base layer followed by later layers that override it (the "second pass"
+ * blocks, the final station positions, and the small-screen column near the
+ * end). Most of those later rules have the same weight as the rule they
+ * replace and win only by coming later. Moving a rule across a section, or
+ * splitting the file in two, changes which rule wins.
+ *
+ * One rule per line; a long rule is broken at its commas and semicolons.
+ * Shared colours are the tokens in :root. One-off tints are written where
+ * they are used.
+ */
+
+/* Fonts: local files in assets/. Their licences sit beside them (*-OFL.txt). */
+@font-face{font-family:Space;src:url('assets/space.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Space;src:url('assets/space-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:Plex;src:url('assets/mono.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Pixel;src:url('assets/pixel.ttf') format('truetype');font-weight:400;font-display:swap}
+
+/* Design tokens: the palette and the three type families (.gravity/DESIGN.md). */
+:root{
+  --bg:#10111a;
+  --surface:#181923;
+  --line:#30303e;
+  --text:#f0e9e3;
+  --muted:#b0aabd;
+  --amber:#ffbc7d;
+  --lavender:#b4a0f0;
+  --cyan:#92d6db;
+  --font:'Space',sans-serif;
+  --mono:'Plex',monospace;
+  --pixel:'Pixel',monospace;
+  color-scheme:dark
+}
+
+/* Base elements, the focus ring, text selection */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 var(--font)}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+button{border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:6px}
+button:disabled{cursor:default}
+::selection{background:var(--lavender);color:var(--bg)}
+
+/* Accessibility helpers: screen-reader-only text, the skip link */
+.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.skip-link{position:fixed;top:-100px;left:20px;z-index:20;background:var(--amber);padding:10px 20px;color:var(--bg)}
+.skip-link:focus{top:10px}
+
+/* Shared type roles: monospace labels, and the amber "eyebrow" above a heading */
+.mono,.eyebrow,.section-meta,.sample-label,.project-type,.note-category{font-family:var(--mono)}
+.eyebrow{font-size:0.75rem;letter-spacing:1.5px;color:var(--amber);margin:0 0 20px}
+
+/* Site header: brand, main navigation, sound button */
+.site-header{height:96px;padding:0 4.2%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:28px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--pixel);font-size:1.25rem;letter-spacing:1px;line-height:1.3}
+.brand-mark{font-family:var(--font);font-size:2.875rem;color:var(--amber);line-height:1}
+.brand-sub{display:block;color:var(--muted);font-family:var(--mono);font-size:0.625rem;letter-spacing:1.4px;margin-top:5px}
+.site-header nav{display:flex;gap:34px;font-size:0.875rem}
+.site-header nav a,.site-header nav button{padding:12px 0;color:#c9c5d2;transition:color .2s}
+.site-header nav a:hover,.site-header nav button:hover{color:var(--amber)}
+.audio-button{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  font-family:var(--mono);
+  font-size:0.75rem;
+  border:1px solid var(--line);
+  padding:8px 12px;
+  color:var(--muted)
+}
+.audio-button>span:first-child{font-size:1.125rem;color:var(--amber)}
+
+/* The outpost scene: the artwork and the layers over it.
+   Stacking, back to front: artwork (-3), shade (-2), stars (-1), scene text (auto),
+   scanlines (3), stations and bottom bar (4). */
+.outpost{padding:20px 20px 0}
+.world{position:relative;isolation:isolate;overflow:hidden;min-height:610px;height:min(76vh,880px);background:#16142a}
+.world-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 56%;image-rendering:pixelated;z-index:-3}
+.world-shade{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:linear-gradient(90deg,rgba(11,10,25,.47),transparent 65%),linear-gradient(0deg,rgba(12,12,24,.72),transparent 28%,transparent 58%,rgba(12,12,24,.38));
+  pointer-events:none
+}
+.world:after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,#08081215 3px,#08081215 4px);
+  pointer-events:none;
+  z-index:3
+}
+.sky-sparks{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:radial-gradient(1px 1px at 15% 12%,#ffe8c8 98%,transparent),radial-gradient(2px 2px at 53% 15%,#ffe8c8 98%,transparent),radial-gradient(1px 1px at 75% 8%,#c6b9ff 98%,transparent),radial-gradient(1px 1px at 42% 30%,#ffe8c8 98%,transparent);
+  animation:stars 4s ease-in-out infinite alternate;
+  pointer-events:none
+}
+
+/* Scene text: the heading, the coordinates, the status stamp */
+.world-heading{position:absolute;top:8%;left:4.6%;max-width:720px}
+.world-heading .eyebrow{font-size:0.6875rem;color:#d4bdd8;letter-spacing:1.9px}
+.tiny-cross{color:var(--amber);margin-right:10px}
+h1{font-size:clamp(38px,4.6vw,76px);font-weight:400;line-height:1.07;letter-spacing:-2.8px;margin:0 0 20px;text-wrap:balance}
+h1 em{color:var(--amber);font-style:normal}
+.world-intro{color:#d5cddd;font-size:1rem;line-height:1.65;margin:0}
+.coordinate{
+  position:absolute;
+  right:4%;
+  top:7.8%;
+  font:0.75rem var(--mono);
+  color:#e2d0dd;
+  display:flex;
+  align-items:flex-end;
+  flex-direction:column;
+  gap:8px
+}
+.coordinate span{font-size:0.625rem;color:#c3aac6}
+.scene-stamp{position:absolute;right:4%;top:18%;font:0.625rem var(--mono);letter-spacing:1px;color:#dbcfdf;display:flex;align-items:center;gap:9px}
+.status-light{display:inline-block;width:5px;height:5px;background:#b5cfaa;box-shadow:0 0 12px #b5cfaa}
+
+/* Stations: the four hotspots on the scene. Each is a real <button>, at least 44px each way.
+   The four positions here are replaced further down ("Stations: final positions"). */
+.station{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  gap:10px;
+  text-align:center;
+  transform:translate(-50%,-50%);
+  min-width:44px;
+  min-height:44px;
+  padding:4px;
+  z-index:4
+}
+.station-observatory{left:22%;top:59%}
+.station-lab{left:43%;top:63%}
+.station-archive{left:64%;top:66%}
+.station-relay{left:82%;top:57%}
+.station-dot{
+  height:34px;
+  width:34px;
+  display:grid;
+  place-items:center;
+  background:#151122d9;
+  border:1px solid #ffbe80;
+  box-shadow:0 0 0 5px #ffbc7d15,0 0 22px #ffbc7d30;
+  transform:rotate(45deg);
+  transition:background .2s,box-shadow .2s
+}
+.station-dot span{transform:rotate(-45deg);font:0.6875rem var(--mono);color:var(--amber)}
+.station-label{
+  display:flex;
+  flex-direction:column;
+  font-family:var(--mono);
+  font-size:0.75rem;
+  line-height:1.4;
+  background:#111220d9;
+  border:1px solid #75607d8c;
+  padding:8px 12px;
+  color:#f4e5ed;
+  white-space:nowrap;
+  transition:border .2s,transform .2s;
+  backdrop-filter:blur(8px)
+}
+.station-label small{font-size:0.625rem;color:#c0aec6;margin-top:4px;max-height:0;opacity:0;overflow:hidden;transition:max-height .2s,opacity .2s}
+.station:hover .station-dot,.station:focus-visible .station-dot{background:#8b5137;box-shadow:0 0 0 8px #ffbc7d22,0 0 42px #ffbc7d60}
+.station:hover .station-label,.station:focus-visible .station-label{border-color:var(--amber);transform:translateY(4px)}
+.station:hover small,.station:focus-visible small{max-height:20px;opacity:1}
+
+/* Scene bottom bar: the hint and the motion toggle */
+.world-bottom{
+  position:absolute;
+  bottom:24px;
+  left:4.6%;
+  right:4%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#c9bdcf;
+  font:0.6875rem var(--mono);
+  z-index:4
+}
+.world-instruction{display:flex;gap:12px;align-items:center}
+.world-instruction kbd{font:0.875rem var(--mono);width:26px;height:24px;display:grid;place-items:center;border:1px solid #817087;color:#e5d6df}
+.world-bottom button{font-size:0.6875rem;color:#cab8cf;padding:8px}
+.world-bottom button span{color:var(--amber);margin-left:8px}
+
+/* The strip under the scene: location, latest transmission, the link to the work */
+.outpost-footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 3.2%;border-bottom:1px solid var(--line)}
+.outpost-location{display:flex;align-items:center;gap:16px;font:0.6875rem var(--mono);letter-spacing:.4px}
+.outpost-location small{display:block;color:var(--muted);font:0.75rem var(--font);margin-top:5px;letter-spacing:0}
+.pixel-icon{font-size:1.75rem;color:var(--amber)}
+.outpost-message{display:flex;flex-direction:column;gap:3px;font-size:0.8125rem;color:var(--muted)}
+.outpost-message .mono{font-size:0.5625rem;letter-spacing:1.5px;color:#766e85}
+.explore-link{font:0.75rem var(--mono);white-space:nowrap;display:flex;gap:28px}
+.explore-link span{color:var(--amber);font-size:1.25rem}
+
+/* Content sections and their headings */
+.content-section{max-width:1450px;margin:auto;padding:100px 5.5% 0}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:38px}
+.section-heading .eyebrow{margin-bottom:12px}
+h2{font-size:2rem;line-height:1.25;font-weight:400;letter-spacing:-1px;margin:0}
+h2 span{color:var(--muted)}
+.section-meta{font-size:0.625rem;letter-spacing:1px;color:#9b90ab;padding-bottom:7px}
+
+/* Experiment catalog: the three specimen cards and their previews */
+.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.project-card{border:1px solid var(--line);background:#14151f;transition:transform .25s,border-color .25s;min-width:0}
+.project-card:hover{transform:translateY(-5px);border-color:#615069}
+.project-preview{
+  display:block;
+  position:relative;
+  width:100%;
+  height:215px;
+  overflow:hidden;
+  background:#1c192b;
+  border-bottom:1px solid var(--line);
+  text-align:left
+}
+.project-preview canvas{display:block;width:100%;height:100%;pointer-events:none}
+.orbit-preview{background:radial-gradient(ellipse at 45% 45%,#30243a,#191927 75%)}
+.signal-preview{background:linear-gradient(135deg,#162b2d,#191a28)}
+.atlas-preview{background:radial-gradient(ellipse at center,#27213c,#191827)}
+.preview-index{position:absolute;top:17px;left:20px;font:0.625rem var(--mono);letter-spacing:1.5px;color:#a193b1}
+.preview-launch{
+  position:absolute;
+  bottom:14px;
+  left:20px;
+  right:20px;
+  font:0.6875rem var(--mono);
+  display:flex;
+  justify-content:space-between;
+  color:#e1c8dd;
+  opacity:0;
+  transform:translateY(5px);
+  transition:.2s
+}
+.project-preview:hover .preview-launch,.project-preview:focus-visible .preview-launch{opacity:1;transform:none}
+.project-copy{padding:23px 22px}
+.project-meta{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.project-type{font-size:0.5625rem;letter-spacing:.7px;color:var(--amber)}
+.sample-label{font-size:0.5rem;color:#aaa0b5}
+.project-copy h3{font-size:1.4375rem;font-weight:400;letter-spacing:-.5px;margin:13px 0 8px}
+.project-copy p{font-size:0.875rem;color:var(--muted);margin:0;line-height:1.65;min-height:70px}
+.project-bottom{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  border-top:1px solid var(--line);
+  margin-top:25px;
+  padding-top:18px;
+  font:0.625rem var(--mono);
+  color:#ada0bb
+}
+.project-bottom button{padding:0;font-size:0.625rem;color:#e5dce9;display:flex;gap:8px;align-items:center}
+.project-bottom button span{font-size:1.125rem;color:var(--amber)}
+
+/* Field-note index */
+.notes-section{padding-top:100px;padding-bottom:100px}
+.notes-layout{display:grid;grid-template-columns:1fr 2.3fr;gap:60px}
+.archive-intro{border-top:1px solid var(--line);padding-top:28px}
+.archive-symbol{font:2rem var(--pixel);color:var(--lavender)}
+.archive-intro p{font-size:1.25rem;color:#b6adc2;line-height:1.5;margin:20px 0 30px}
+.archive-intro .mono{font-size:0.625rem;color:#867a94;letter-spacing:1px}
+.note-list{border-top:1px solid var(--line)}
+.note-row{display:flex;width:100%;gap:24px;text-align:left;padding:28px 0;border-bottom:1px solid var(--line);align-items:center}
+.note-number{font:0.6875rem var(--mono);color:#7e728e;align-self:flex-start;padding-top:5px}
+.note-main{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.note-category{font-size:0.5625rem;color:var(--lavender);letter-spacing:1px}
+.note-title{font-size:1.4375rem;font-weight:400;letter-spacing:-.5px;transition:color .2s}
+.note-row:hover .note-title{color:var(--amber)}
+.note-excerpt{color:var(--muted);font-size:0.875rem}
+.note-reading{display:flex;align-items:center;gap:30px;font:0.625rem var(--mono);color:#94879f;white-space:nowrap}
+.note-reading>span{color:var(--amber);font-size:1.25rem}
+
+/* Operator strip */
+.operator-strip{padding:65px 5.5% 55px;background:#181722;border-top:1px solid #35303c;border-bottom:1px solid #35303c}
+.operator-strip>div{display:flex;align-items:center;justify-content:space-between}
+.operator-strip h2{font-size:2.5rem;line-height:1.25}
+.operator-strip h2 em{font-style:normal;color:var(--amber)}
+.text-button{border:1px solid #645464;padding:15px 22px;font:0.75rem var(--mono);display:flex;gap:40px}
+.text-button:hover{background:#292332}
+.text-button span{color:var(--amber)}
+.strip-coordinate{display:block;margin-top:34px;font:0.5625rem var(--mono);letter-spacing:1.8px;color:#97869e}
+
+/* Site footer */
+.site-footer{display:flex;justify-content:space-between;align-items:center;padding:32px 5.5%;gap:20px;color:#a799b0;font-size:0.75rem}
+.footer-brand{font:0.75rem var(--pixel);color:#d7c6dd}
+.site-footer .mono{font-size:0.5625rem;letter-spacing:1px}
+
+/* The dialog: one shell for every panel */
+dialog{
+  width:min(900px,calc(100% - 40px));
+  max-height:90dvh;
+  border:1px solid #6b586d;
+  background:#171722;
+  color:var(--text);
+  padding:0;
+  box-shadow:0 25px 150px #000b;
+  overflow:auto
+}
+dialog::backdrop{background:#080913c9;backdrop-filter:blur(9px)}
+.dialog-shell{padding:30px 40px 40px}
+.dialog-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  padding-bottom:20px;
+  margin-bottom:28px;
+  gap:20px
+}
+.dialog-top .eyebrow{margin:0;font-size:0.625rem}
+.close-button{width:40px;height:40px;border:1px solid var(--line);font-size:1.625rem;line-height:1;color:var(--muted)}
+.close-button:hover{color:var(--amber);border-color:var(--amber)}
+#dialog-title{font-size:2.375rem;font-weight:400;line-height:1.15;letter-spacing:-1.3px;margin:0 0 18px}
+#dialog-content>.dialog-lede{color:var(--muted);max-width:650px;margin:0 0 28px}
+
+/* Station panels: the lists in the hangar and the archive */
+.dialog-list{display:flex;flex-direction:column;gap:12px;margin-top:25px}
+.dialog-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:23px;
+  border:1px solid var(--line);
+  background:#1d1c29;
+  text-align:left
+}
+.dialog-item:hover{border-color:var(--amber)}
+.dialog-item strong{font-size:1.25rem;font-weight:400;display:block;margin-bottom:4px}
+.dialog-item small{color:var(--muted);font-size:0.8125rem}
+.dialog-item>span:last-child{font:0.75rem var(--mono);color:var(--amber)}
+
+/* Operator panel */
+.operator-bio{font-size:1.25rem;line-height:1.7;max-width:650px;color:#d6cbdc}
+.operator-bio em{font-style:normal;color:var(--amber)}
+.operator-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:35px;border-top:1px solid var(--line);padding-top:25px}
+.operator-facts small{font:0.625rem var(--mono);letter-spacing:.8px;color:var(--lavender)}
+.operator-facts p{font-size:0.875rem;color:var(--muted)}
+
+/* The note that marks sample content */
+.demo-note{font:0.6875rem/1.7 var(--mono);padding:14px 18px;background:#bda0e610;border-left:2px solid #ab8bd6;color:#c1b0d0;margin:25px 0 0}
+
+/* Reading view: a field note. Quiet on purpose: one narrow column. */
+.reading{max-width:640px;margin:auto}
+.reading .article-meta{color:var(--lavender);font:0.6875rem var(--mono);margin-bottom:25px}
+.reading p{font-size:1.0625rem;line-height:1.9;color:#d3cbd9;margin:18px 0}
+.reading h3{font-size:1.5rem;font-weight:400;color:var(--amber);margin:34px 0 10px}
+.reading blockquote{margin:28px 0;padding:4px 0 4px 24px;border-left:2px solid var(--amber);font-size:1.3125rem;color:#ecdbd3}
+.reading pre{
+  overflow:auto;
+  padding:20px;
+  background:#0d1019;
+  border:1px solid var(--line);
+  color:var(--cyan);
+  font:0.75rem/1.8 var(--mono);
+  white-space:pre-wrap
+}
+
+/* Back button, in a note or a specimen panel */
+.back-button{font:0.6875rem var(--mono);color:var(--lavender);padding:0;margin:0 0 25px}
+
+/* Specimen panel: the stage, the slider, the buttons, the status line */
+.simulation-stage{background:#0d111c;border:1px solid var(--line);height:340px;margin-top:25px;position:relative;touch-action:none}
+.simulation-stage canvas{width:100%;height:100%;display:block}
+.canvas-hint{position:absolute;bottom:12px;left:16px;pointer-events:none;font:0.625rem var(--mono);color:#b4a9c9}
+.simulation-controls{display:flex;gap:20px;align-items:center;justify-content:space-between;padding-top:20px;flex-wrap:wrap}
+.range-control{flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px}
+.range-control label{display:flex;gap:30px;justify-content:space-between;font:0.6875rem var(--mono);color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--amber);height:24px}
+.control-button{font:0.6875rem var(--mono);color:var(--text);padding:12px 16px;border:1px solid #655467;min-height:44px}
+.control-button:hover{background:#32283a}
+.demo-stat{font:0.6875rem var(--mono);color:var(--cyan);margin:15px 0 0}
+
+/* Relay panel */
+.relay-log{display:grid;gap:0;margin-top:25px}
+.relay-entry{padding:20px 0;border-bottom:1px solid var(--line);display:flex;gap:20px}
+.relay-entry>span{font:0.625rem var(--mono);color:var(--amber);min-width:45px}
+.relay-entry p{margin:0;font-size:1rem;color:#c9bfd2}
+.relay-entry strong{color:var(--text);font-weight:400}
+
+/* Trace Atlas: the text for the selected topic */
+.atlas-info{min-height:60px;font-size:0.875rem;color:var(--muted);margin-top:18px}
+.atlas-info strong{color:var(--amber);font-weight:400}
+
+/* Motion. JavaScript sets .atmosphere-paused on <body> (exploration/atmosphere.js).
+   The second rule never matches: <html> is not inside <body>. */
+.atmosphere-paused *{animation-play-state:paused!important}
+.atmosphere-paused html{scroll-behavior:auto}
+
+/* The star twinkle */
+@keyframes stars{
+  from{opacity:.3}
+  to{opacity:1}
+}
+
+/* Wide screens, 1600px and up */
+@media(min-width:1600px){
+  .world-heading{top:10%}
+  .world-intro{font-size:1.125rem}
+  .world{height:78vh}
+  .content-section{padding-left:40px;padding-right:40px}
+}
+
+/* Narrow screens, 1050px and down: tighter type, fewer extras */
+@media(max-width:1050px){
+  .site-header{gap:20px}
+  .site-header nav{gap:22px}
+  .brand{font-size:1.0625rem}
+  .brand-sub{font-size:0.5rem}
+  .audio-button{font-size:0.625rem}
+  .world{min-height:570px}
+  .world-heading{top:7%}
+  .world-heading .eyebrow{font-size:0.5625rem}
+  .station-label{font-size:0.625rem;padding:7px 9px}
+  .outpost-message{display:none}
+  .project-grid{gap:16px}
+  .project-copy{padding:19px 17px}
+  .project-type,.sample-label{font-size:0.5rem}
+  .project-bottom{font-size:0.5625rem;flex-direction:column}
+  .project-bottom button{font-size:0.6875rem}
+  .notes-layout{gap:35px}
+  .note-reading{gap:18px}
+  .section-meta{display:none}
+  .coordinate span{display:none}
+  .scene-stamp{top:14%}
+  .world-heading{max-width:600px}
+  h1{font-size:3.25rem}
+  .content-section{padding-left:5%;padding-right:5%}
+}
+
+/* Small screens, 700px and down.
+   The scene part of this block is replaced further down ("Small screens: the scene becomes a column"). */
+@media(max-width:700px){
+  .site-header{height:85px;padding:0 20px;gap:14px;flex-wrap:wrap;position:relative}
+  .brand{font-size:0.9375rem;gap:8px}
+  .brand-mark{font-size:2.1875rem}
+  .brand-sub{font-size:0.4375rem;letter-spacing:1px}
+  .site-header nav{gap:16px;position:absolute;left:20px;bottom:-39px;z-index:5;font-size:0.6875rem}
+  .site-header nav a,.site-header nav button{color:#e1d2e5;font-size:0.6875rem;padding:8px 0}
+  .audio-button{margin-left:auto;border:0;padding:4px;font-size:0.5625rem}
+  .audio-button>span:first-child{font-size:1rem}
+  .outpost{padding:0}
+  .world{height:760px;min-height:0}
+  .world-art{width:1180px;max-width:none;left:50%;transform:translateX(-50%);object-fit:cover;object-position:50% 55%;height:760px}
+  .world-heading{top:84px;left:24px;right:20px}
+  .world-heading .eyebrow{font-size:0.5rem;letter-spacing:1px;margin-bottom:18px;max-width:260px}
+  h1{font-size:2.75rem;letter-spacing:-2px;margin-bottom:18px}
+  .world-intro{font-size:0.875rem;max-width:290px}
+  .desktop-break{display:none}
+  .coordinate{display:none}
+  .scene-stamp{top:auto;bottom:110px;left:24px;right:auto;font-size:0.5625rem}
+  .station{transform:translate(-50%,-50%);gap:8px}
+  .station-observatory{left:20%;top:54%}
+  .station-lab{left:72%;top:58%}
+  .station-archive{left:28%;top:73%}
+  .station-relay{left:79%;top:78%}
+  .station-label{font-size:0.5625rem;max-width:145px;white-space:normal}
+  .station-dot{width:29px;height:29px}
+  .station-dot span{font-size:0.5625rem}
+  .station-label small{display:none}
+  .world-bottom{left:24px;right:16px;bottom:24px;font-size:0.5625rem;gap:12px}
+  .world-bottom button{font-size:0.5625rem}
+  .world-instruction{gap:7px}
+  .world-instruction kbd{font-size:0.75rem;width:23px}
+  .outpost-footer{padding:22px 24px}
+  .outpost-location{font-size:0.5625rem;gap:10px}
+  .outpost-location small{font-size:0.625rem}
+  .explore-link{font-size:0.5625rem;gap:12px}
+  .pixel-icon{font-size:1.5rem}
+  .content-section{padding:65px 24px 0}
+  .section-heading{margin-bottom:25px}
+  .section-heading .eyebrow{font-size:0.625rem}
+  h2{font-size:1.75rem}
+  .section-heading h2 span{display:block}
+  .project-grid{grid-template-columns:1fr;gap:22px}
+  .project-preview{height:240px}
+  .project-copy{padding:23px}
+  .project-type{font-size:0.5625rem}
+  .sample-label{font-size:0.5rem}
+  .project-copy p{min-height:0;font-size:0.9375rem}
+  .project-bottom{flex-direction:row;font-size:0.625rem}
+  .project-bottom button{font-size:0.625rem}
+  .preview-launch{opacity:1;transform:none}
+  .notes-section{padding-bottom:65px}
+  .notes-layout{grid-template-columns:1fr;gap:18px}
+  .archive-intro{display:none}
+  .note-row{gap:13px;padding:23px 0}
+  .note-number{font-size:0.5625rem}
+  .note-title{font-size:1.25rem}
+  .note-category{font-size:0.5rem}
+  .note-excerpt{font-size:0.8125rem}
+  .note-reading{font-size:0.5rem;gap:10px;flex-direction:column}
+  .note-reading>span{font-size:1rem}
+  .operator-strip{padding:38px 24px}
+  .operator-strip>div{align-items:flex-start;flex-direction:column;gap:28px}
+  .operator-strip .eyebrow{font-size:0.625rem}
+  .operator-strip h2{font-size:2rem}
+  .text-button{padding:13px 18px;font-size:0.6875rem}
+  .strip-coordinate{font-size:0.5rem}
+  .site-footer{padding:28px 24px;flex-wrap:wrap;gap:14px;font-size:0.625rem}
+  .site-footer>.mono{width:100%;font-size:0.5rem}
+  .footer-brand{font-size:0.625rem}
+  dialog{width:calc(100% - 20px);max-height:94dvh}
+  .dialog-shell{padding:18px 20px 28px}
+  .dialog-top{margin-bottom:22px;padding-bottom:14px}
+  .dialog-top .eyebrow{font-size:0.5rem}
+  #dialog-title{font-size:2rem}
+  .dialog-item{padding:17px}
+  .dialog-item strong{font-size:1.125rem}
+  .dialog-item small{font-size:0.75rem}
+  .operator-bio{font-size:1.125rem}
+  .operator-facts{grid-template-columns:1fr;gap:6px}
+  .reading p{font-size:1rem}
+  .reading h3{font-size:1.3125rem}
+  .simulation-stage{height:300px}
+  .simulation-controls{gap:14px}
+  .range-control{width:100%;flex:auto}
+  .control-button{flex:1}
+  .relay-entry{gap:12px}
+  .relay-entry p{font-size:0.875rem}
+}
+
+/* Reduced motion: no animation, no transition, no smooth scrolling */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
+
+/* Trace Atlas: the topic buttons */
+.topic-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.topic-button{font:0.75rem var(--mono);border:1px solid var(--line);padding:10px 12px;min-height:44px}
+.topic-button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:#ffbc7d10}
+
+/* Second pass over the base rules: mostly larger type (no label below 0.75rem, and the station
+   labels always fully shown), plus a few layout and focus fixes. */
+.reading #dialog-title{max-width:620px}
+.reading .article-meta{font-size:0.75rem}
+.canvas-hint{font-size:0.75rem;right:15px}
+.range-control label,.control-button,.demo-stat,.back-button{font-size:0.75rem}
+.brand-sub,
+.eyebrow,
+.section-meta,
+.project-type,
+.sample-label,
+.preview-index,
+.project-bottom,
+.project-bottom button,
+.note-category,
+.note-number,
+.note-reading,
+.archive-intro .mono,
+.strip-coordinate,
+.site-footer .mono,
+.dialog-top .eyebrow,
+.operator-facts small,
+.demo-note,
+.relay-entry>span,
+.coordinate,
+.coordinate span,
+.scene-stamp,
+.outpost-message .mono,
+.outpost-location,
+.outpost-location small,
+.explore-link,
+.world-instruction,
+.world-bottom button,
+.preview-launch{
+  font-size:0.75rem
+}
+.station-label{font-size:0.875rem}
+.station-label small{font-size:0.75rem;max-height:none;opacity:1}
+.station-dot span{font-size:0.75rem}
+.audio-button{font-size:0.75rem}
+.site-header nav,.site-header nav button{font-size:0.875rem}
+.world-heading .eyebrow{font-size:0.75rem}
+.brand-sub{letter-spacing:.6px}
+.project-meta{flex-wrap:wrap;gap:5px}
+.project-type{font-size:0.75rem}
+.sample-label{font-size:0.75rem;color:#a99db4}
+.project-copy p{font-size:1rem}
+.project-bottom{flex-wrap:wrap;gap:10px}
+.note-excerpt{font-size:1rem}
+.dialog-item small{font-size:0.875rem}
+.simulation-stage:focus-within{border-color:var(--amber)}
+
+/* Second pass, 1050px and down */
+@media(max-width:1050px){
+  .coordinate{display:none}
+  .station-label{font-size:0.75rem}
+  .station-label small{font-size:0.75rem}
+  .project-bottom{flex-direction:column}
+  .outpost-location small{font-size:0.75rem}
+}
+
+/* Second pass, 700px and down */
+@media(max-width:700px){
+  .brand-sub{font-size:0.625rem}
+  .site-header nav{bottom:-44px}
+  .site-header nav a,.site-header nav button{font-size:0.8125rem}
+  .world-heading .eyebrow{font-size:0.625rem}
+  .world-intro{font-size:1rem}
+  .station-label{font-size:0.75rem;max-width:160px}
+  .scene-stamp{font-size:0.625rem;bottom:87px}
+  .world-bottom{align-items:flex-start;bottom:20px;gap:5px}
+  .world-instruction,.world-bottom button{font-size:0.625rem}
+  .world-instruction kbd{display:none}
+  .outpost-footer{flex-wrap:wrap;gap:15px}
+  .explore-link{font-size:0.75rem}
+  .section-heading .eyebrow{font-size:0.75rem}
+  .project-bottom{flex-direction:row}
+  .project-copy p{font-size:1rem}
+  .note-category{font-size:0.625rem}
+  .note-number,.note-reading{font-size:0.75rem}
+  .note-reading{min-width:40px}
+  .note-excerpt{font-size:0.9375rem}
+  .operator-strip .eyebrow{font-size:0.75rem}
+  .strip-coordinate{font-size:0.6875rem}
+  .site-footer,.site-footer>.mono{font-size:0.75rem}
+  .dialog-top .eyebrow{font-size:0.75rem}
+  .canvas-hint{font-size:0.6875rem}
+  .simulation-stage{height:320px}
+  .simulation-controls .control-button{font-size:0.6875rem}
+  .range-control label{font-size:0.75rem}
+  .topic-button{font-size:0.6875rem;padding:10px}
+  .operator-facts small{font-size:0.75rem}
+}
+
+/* Very small screens, 360px and down */
+@media(max-width:360px){
+  .brand-sub{display:none}
+  .audio-button>span:last-child{display:none}
+  h1{font-size:2.375rem}
+  .world-heading{left:20px}
+  .station-label{font-size:0.6875rem;max-width:135px}
+  .world-intro{font-size:0.9375rem}
+  .project-copy{padding:20px}
+  .project-bottom{flex-direction:column}
+  .note-title{font-size:1.125rem}
+  .note-excerpt{font-size:0.875rem}
+  .outpost-location{font-size:0.6875rem}
+}
+
+/* Stations: final positions on the wide scene. These replace the first set above. */
+.station-observatory{left:18%;top:54%}
+.station-lab{left:42%;top:62%}
+.station-archive{left:66%;top:65%}
+.station-relay{left:84%;top:54%}
+
+/* Small screens: the scene becomes a column. The heading, then the artwork, then the four stations
+   as a two-column grid, then the stamp and the bottom bar. Nothing sits over the artwork here. */
+@media(max-width:700px){
+  .world{display:flex;flex-direction:column;height:auto;min-height:0;padding-top:84px}
+  .world-heading{position:relative;inset:auto;margin:0 24px 26px;order:0}
+  .world-art{position:relative;inset:auto;width:100%;height:auto;max-width:100%;transform:none;object-fit:contain;order:1}
+  .stations{position:relative;inset:auto;order:2;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin:25px 24px}
+  .station{position:relative;inset:auto;transform:none;min-width:0;justify-content:flex-start}
+  .station-label{max-width:100%;font-size:0.75rem;white-space:normal}
+  .station-dot{flex-shrink:0}
+  .scene-stamp{position:relative;inset:auto;order:3;margin:0 24px 18px;font-size:0.75rem}
+  .world-bottom{position:relative;inset:auto;order:4;margin:0 18px 24px;flex-wrap:wrap;gap:10px}
+  .world-instruction,.world-bottom button{font-size:0.75rem}
+  .brand-sub{font-size:0.75rem}
+  .world-heading .eyebrow{font-size:0.75rem}
+  .note-category{font-size:0.75rem}
+  .strip-coordinate{font-size:0.75rem}
+  .canvas-hint{font-size:0.75rem}
+  .simulation-controls .control-button,.topic-button{font-size:0.75rem}
+  .site-header nav{flex-wrap:wrap}
+  .site-header nav a,.site-header nav button{font-size:0.875rem}
+}
+
+/* Very small screens, second pass */
+@media(max-width:360px){
+  .station-label{font-size:0.75rem}
+  .world-heading{margin-left:20px;margin-right:20px}
+  .site-header nav{gap:12px}
+  .site-header nav a,.site-header nav button{font-size:0.75rem}
+}
+
+/* The panel title takes focus from JavaScript when a panel opens. It shows no focus ring. */
+#dialog-title:focus{outline:none}

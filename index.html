@@ -1,55 +1,215 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  index.html — the outpost site's one page.
+
+  Two domains share this file, by section. Static HTML cannot be split without a
+  build step, so each section below is labelled with its owner:
+    exploration   <head>, the site header, the outpost scene, the site footer,
+                  the dialog, the announcer
+    publishing    the experiment catalog, the field-note index, the operator strip
+  Rules: .gravity/exploration/SPEC.md and .gravity/publishing/SPEC.md.
+
+  How a control opens a panel. exploration/shell.js listens for all three:
+    data-open="<key>"      a station      route #station/<key>      content: publishing/stations.js
+    data-demo="<key>"      a specimen     route #experiment/<key>   content: publishing/specimens.js
+    data-article="<key>"   a field note   route #note/<key>         content: publishing/notes.js
+  The stations are ordinary buttons. Every specimen and every note can also be
+  opened from the catalog sections, without the scene.
+
+  The ids `experiments`, `field-notes` and `station-dialog` are checked by
+  scripts/check.mjs: the navigation and the shell depend on them.
+
+  Whitespace: the content of a button, a link, a heading or a paragraph is kept
+  on one line on purpose. A line break inside one becomes a space on screen or
+  in the control's spoken name.
+-->
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel = "stylesheet" type = "text/css" href = "css/style.css">
-    <title>mostly.</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111e">
+  <meta name="description" content="Waystation: a personal research outpost for experiments, field notes, and unfinished questions.">
+  <!-- exploration/shell.js rewrites the title while a panel is open, and restores this text when it closes. -->
+  <title>Waystation — a personal research outpost</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <!-- One entry module. It loads the exploration and publishing modules; see app.js. -->
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-    <div class = "gnb">
-        <h3>Moding...</h3>
+  <!-- exploration: the skip link. First in the tab order; it jumps past the scene to the catalog. -->
+  <a class="skip-link" href="#experiments">Skip to experiments</a>
+
+  <!-- exploration: the site header — brand, main navigation, sound button.
+       Sound is off until the visitor presses the button (exploration/atmosphere.js). -->
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Waystation home"><span class="brand-mark" aria-hidden="true">✳</span><span>WAYSTATION<span class="brand-sub">PERSONAL RESEARCH OUTPOST</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#experiments">Experiments</a>
+      <a href="#field-notes">Field notes</a>
+      <a href="gravi.html">Gravi</a>
+      <button data-open="operator">The operator</button>
+    </nav>
+    <button class="audio-button" id="audio-toggle" aria-pressed="false"><span aria-hidden="true">◖))</span><span>Sound off</span></button>
+  </header>
+
+  <main>
+    <!-- exploration: the outpost scene. The artwork, the layers over it, and the four stations. -->
+    <section class="outpost" aria-labelledby="outpost-title">
+      <div class="world" id="world">
+        <!-- The artwork is content, so it has a description. The shade and the stars are decoration. -->
+        <img class="world-art" src="assets/outpost.png" alt="Pixel-art research outpost beneath a ringed planet, with glowing windows, a satellite dish, and violet lunar mountains." fetchpriority="high">
+        <div class="world-shade" aria-hidden="true"></div>
+        <div class="sky-sparks" aria-hidden="true"></div>
+        <div class="world-heading">
+          <p class="eyebrow"><span class="tiny-cross">+</span> INDEPENDENT EXPLORATION / SECTOR 01</p>
+          <h1 id="outpost-title">A place for<br>unfinished <em>questions.</em></h1>
+          <p class="world-intro">Tools, tiny experiments, and notes from the edge<br class="desktop-break"> of what I understand. Come have a look around.</p>
+        </div>
+        <div class="coordinate">WS–01 <span>23° 09′ N / 108° 42′ E</span></div>
+        <div class="scene-stamp"><span class="status-light"></span> THE OUTPOST IS AWAKE</div>
+        <!-- The four stations. Their place over the artwork is set in style.css (.station-*);
+             on a small screen they become a grid under the artwork. Each `data-open` is a key in publishing/stations.js. -->
+        <div class="stations" aria-label="Explore the research outpost">
+          <button class="station station-observatory" data-open="operator"><span class="station-dot"><span>01</span></span><span class="station-label">Observation deck<small>Meet the operator</small></span></button>
+          <button class="station station-lab" data-open="hangar"><span class="station-dot"><span>02</span></span><span class="station-label">Experiment hangar<small>Things you can play with</small></span></button>
+          <button class="station station-archive" data-open="archive"><span class="station-dot"><span>03</span></span><span class="station-label">Field-note archive<small>Ideas worth keeping</small></span></button>
+          <button class="station station-relay" data-open="relay"><span class="station-dot"><span>04</span></span><span class="station-label">The relay<small>What's on my mind</small></span></button>
+        </div>
+        <div class="world-bottom">
+          <span class="world-instruction"><kbd>↵</kbd> Click a station to explore</span>
+          <!-- exploration/atmosphere.js sets this button's label and pressed state at start-up. -->
+          <button id="motion-toggle" aria-pressed="false">Pause atmosphere <span aria-hidden="true">Ⅱ</span></button>
+        </div>
+      </div>
+      <div class="outpost-footer">
+        <div class="outpost-location">
+          <span class="pixel-icon" aria-hidden="true">⌖</span>
+          <span>WAYSTATION / LUNAR RIDGE<small>A little far from the usual internet.</small></span>
+        </div>
+        <div class="outpost-message">
+          <span class="mono">LATEST TRANSMISSION</span>
+          <span>“The interesting part is usually the part that doesn't work yet.”</span>
+        </div>
+        <a class="explore-link" href="#experiments">Explore the work <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <!-- publishing: the experiment catalog. One card per specimen in publishing/specimens.js.
+         Each card opens its specimen twice over: the preview button and the text button.
+         The cards are SAMPLE content and say so ("DEMO SPECIMEN").
+         A <canvas data-preview> is drawn by drawPreview(); the hangar station lists the same three. -->
+    <section class="content-section experiments-section" id="experiments" aria-labelledby="experiments-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / EXPERIMENT HANGAR</p>
+          <h2 id="experiments-title">Small builds. <span>Open possibilities.</span></h2>
+        </div>
+        <span class="section-meta">03 INTERACTIVE SPECIMENS</span>
+      </div>
+      <div class="project-grid">
+        <article class="project-card">
+          <button class="project-preview orbit-preview" data-demo="orbit" aria-label="Launch Orbital Sandbox"><canvas data-preview="orbit" aria-hidden="true"></canvas><span class="preview-index">EX–001</span><span class="preview-launch">Run experiment <span aria-hidden="true">↗</span></span></button>
+          <div class="project-copy">
+            <div class="project-meta">
+              <span class="project-type">SIMULATION</span>
+              <span class="sample-label">DEMO SPECIMEN</span>
+            </div>
+            <h3>Orbital Sandbox</h3>
+            <p>A few bodies, one attractive force, and an unreasonable amount of possibility.</p>
+            <div class="project-bottom">
+              <span>Canvas · Physics</span>
+              <button data-demo="orbit">Open sandbox <span aria-hidden="true">+</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="project-card">
+          <button class="project-preview signal-preview" data-demo="signal" aria-label="Launch Signal Garden"><canvas data-preview="signal" aria-hidden="true"></canvas><span class="preview-index">EX–002</span><span class="preview-launch">Run experiment <span aria-hidden="true">↗</span></span></button>
+          <div class="project-copy">
+            <div class="project-meta">
+              <span class="project-type">GENERATIVE SYSTEM</span>
+              <span class="sample-label">DEMO SPECIMEN</span>
+            </div>
+            <h3>Signal Garden</h3>
+            <p>Find the pattern hiding inside the noise. A small playground for emergent signals.</p>
+            <div class="project-bottom">
+              <span>Signals · Generative</span>
+              <button data-demo="signal">Tune the signal <span aria-hidden="true">+</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="project-card">
+          <button class="project-preview atlas-preview" data-demo="atlas" aria-label="Launch Trace Atlas"><canvas data-preview="atlas" aria-hidden="true"></canvas><span class="preview-index">EX–003</span><span class="preview-launch">Run experiment <span aria-hidden="true">↗</span></span></button>
+          <div class="project-copy">
+            <div class="project-meta">
+              <span class="project-type">KNOWLEDGE EXPLORER</span>
+              <span class="sample-label">DEMO SPECIMEN</span>
+            </div>
+            <h3>Trace Atlas</h3>
+            <p>Follow an idea through its connections. Sometimes the detour is the discovery.</p>
+            <div class="project-bottom">
+              <span>Graphs · Exploration</span>
+              <button data-demo="atlas">Follow a trace <span aria-hidden="true">+</span></button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- publishing: the field-note index. One row per note in publishing/notes.js.
+         The rows are SAMPLE entries and say so. The archive station lists the same three. -->
+    <section class="content-section notes-section" id="field-notes" aria-labelledby="notes-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">03 / FIELD-NOTE ARCHIVE</p>
+          <h2 id="notes-title">Things learned <span>along the way.</span></h2>
+        </div>
+        <span class="section-meta">A WORKING NOTEBOOK</span>
+      </div>
+      <div class="notes-layout">
+        <div class="archive-intro"><span class="archive-symbol" aria-hidden="true">[ : ]</span><p>No grand theories.<br>Just observations from<br>building things.</p><span class="mono">SAMPLE ENTRIES / VOL. 01</span></div>
+        <div class="note-list">
+          <button class="note-row" data-article="constraints"><span class="note-number">001</span><span class="note-main"><span class="note-category">SYSTEMS / DESIGN</span><span class="note-title">The useful kind of constraint</span><span class="note-excerpt">A smaller possibility space can make a better experiment.</span></span><span class="note-reading">3 MIN<span aria-hidden="true">↗</span></span></button>
+          <button class="note-row" data-article="maps"><span class="note-number">002</span><span class="note-main"><span class="note-category">INTERFACES / EXPLORATION</span><span class="note-title">When an interface becomes a place</span><span class="note-excerpt">What spatial navigation gives us, and what it asks in return.</span></span><span class="note-reading">4 MIN<span aria-hidden="true">↗</span></span></button>
+          <button class="note-row" data-article="simulation"><span class="note-number">003</span><span class="note-main"><span class="note-category">CODE / SIMULATION</span><span class="note-title">A little universe in a render loop</span><span class="note-excerpt">Making an orbital toy stable enough to be interesting.</span></span><span class="note-reading">4 MIN<span aria-hidden="true">↗</span></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- publishing: the operator strip. A second, ordinary way to the operator panel. Sample copy. -->
+    <section class="operator-strip">
+      <p class="eyebrow">04 / A NOTE FROM THE OPERATOR</p>
+      <div>
+        <h2>Built out of curiosity.<br>Kept alive by <em>more of it.</em></h2>
+        <button class="text-button" data-open="operator">A little about me <span aria-hidden="true">+</span></button>
+      </div>
+      <span class="strip-coordinate">SEE YOU IN THE NEXT EXPERIMENT.</span>
+    </section>
+  </main>
+
+  <!-- exploration: the site footer. "DEMO EDITION" marks the whole site as a demo. -->
+  <footer class="site-footer">
+    <a class="footer-brand" href="#">✳ WAYSTATION</a>
+    <span>A personal corner of a very large universe.</span>
+    <span class="mono">FIRST CONTACT / DEMO EDITION</span>
+  </footer>
+
+  <!-- exploration: the one dialog every panel opens in (exploration/shell.js).
+       It is a native <dialog> opened as a modal, so Escape and keeping focus inside come from the
+       browser; closing on a click outside it is the shell's.
+       Publishing fills #dialog-kicker and #dialog-content; each panel supplies the #dialog-title that labels the dialog. -->
+  <dialog id="station-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-top">
+        <span id="dialog-kicker" class="eyebrow"></span>
+        <button class="close-button" id="dialog-close" aria-label="Close panel">×</button>
+      </div>
+      <div id="dialog-content"></div>
     </div>
-    <div class ="main-bg">
+  </dialog>
 
-
-    <!-- clock -->
-   
-    <div class = "clock">
-        <span class = "ticks"></span>
-    </div> 
-    <!-- login -->
-
-    <div class = "login">
-        <form class = "login-form hidden">
-            <input
-                required
-                maxlength = "15"
-                type = "text"
-                placeholder = "What is your name?";
-                >
-                <input type = "submit" value = "Log In">
-        </form>
-        <h1 class = "greeting hidden"></h1>
-    </div>
-    <!-- todo -->
-    <div class = "todo">
-        <form class = "todo-form">
-            <input class = "write" type = "text" placeholder = "Write a To Do and Press Enter :D"/>
-            <input class= "btn" type = "submit" value = ">>">
-        </form>
-        <ul class = "todo-list">
-            
-        </ul>
-    </div>
-
-</div>
-
-  <script src ="js/backgrounds.js"></script>
-  <script src ="js/clock.js"></script>
-  <script src = "js/login.js"></script>
-  <script src = "js/todolist.js"></script>
-  <script src = "config.js"></script>
+  <!-- exploration: the announcer. A polite live region for a message that has no place on screen
+       (today: sound that cannot start). -->
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -1,0 +1,63 @@
+{
+  "name": "Gravi",
+  "palette": {
+    "G": "#FAF9F3",
+    "B": "#182232",
+    "E": "#FEF7E5",
+    "L": "#A584E8"
+  },
+  "states": {
+    "default": [
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "...............BBBBBBBBBB...............",
+      ".............BBBBBBBBBBBBBB.............",
+      "...........BBBBBBBBBBBBBBBBBB...........",
+      "..........BBBBBBBBBBBBBBBBBBBB..........",
+      "...LL....BBBBBBBBBBBBBBBBBBBBBB....LL...",
+      "..LL....LBBBBBBBBBBBBBBBBBBBBBBL....LL..",
+      ".LL...LL.BBBBBBBEEBBBBEEBBBBBBB.LL...LL.",
+      ".LL..L...BBBBBBBEEBBBBEEBBBBBBB...L..LL.",
+      ".LL..L...BBBBBBBEEBBBBEEBBBBBBB...L..LL.",
+      "..LL..LL.BBBBBBBEEBBBBEEBBBBBBB.LL..LL..",
+      "...LL...LBBBBBBBBBBBBBBBBBBBBBBL...LL...",
+      "..........BBBBBBBBBBBBBBBBBBBB..........",
+      "...........BBBBBBBBBBBBBBBBBB...........",
+      "............BBBBBBBBBBBBBBBB............",
+      "..............BBBBBBBBBBBB..............",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................"
+    ],
+    "thinking": [
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "...............BBBBBBBBBB...............",
+      ".............BBBBBBBBBBBBBB.............",
+      "...........BBBBBBBBBBBBBBBBBB...........",
+      "..........BBBBBBBBBBBBBBBBBBBB..........",
+      ".........BBBBBBBBBBBBBBBBBBBBBB.LL......",
+      "......LLLBBBBBBBBBBBBBBBBBBBBBBLLL......",
+      "....LL...BBBBBBBEEBBBBEEBBBBBBB...LL....",
+      "...L.....BBBBBBBEEBBBBEEBBBBBBB.....L...",
+      "...L.....BBBBBBBEEBBBBEEBBBBBBB.....L...",
+      "....LL...BBBBBBBEEBBBBEEBBBBBBB...LL....",
+      "......LLLBBBBBBBBBBBBBBBBBBBBBBLLL......",
+      "..........BBBBBBBBBBBBBBBBBBBB..........",
+      "...........BBBBBBBBBBBBBBBBBB...........",
+      "............BBBBBBBBBBBBBBBB............",
+      "..............BBBBBBBBBBBB..............",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................"
+    ]
+  }
+}
