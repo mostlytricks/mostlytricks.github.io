@@ -18,7 +18,7 @@
 import { stationContent, showStation } from '../publishing/stations.js';
 import { articles, showArticle } from '../publishing/notes.js';
 import { demoInfo, showDemo, startDemo } from '../publishing/specimens.js';
-import { reducedMotion } from './atmosphere.js';
+import { preferences } from './preferences.js';
 
 const dialog = document.querySelector('#station-dialog');
 
@@ -75,7 +75,7 @@ function openRoute(kind, id, push = true) {
   title.focus({ preventScroll: true });
   document.title = `${title.textContent} — Waystation`;
   // A specimen starts only now, when its canvas is on screen and has a size.
-  if (kind === 'experiment') cleanupDemo = startDemo(panel, id, { startPaused: reducedMotion.matches });
+  if (kind === 'experiment') cleanupDemo = startDemo(panel, id, { startPaused: preferences().paused });
 }
 
 function closePanel() {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Meet Gravi, a tiny gravity companion. Pixel and terminal forms, one little character.">
   <title>Gravi — a tiny gravity companion</title>
-  <link rel="icon" type="image/svg+xml" href="assets/gravi/avatars/default.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/gravi/actions/moonstone/idle.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="gravi.css">
   <script type="module" src="exploration/gravi.js"></script>
@@ -13,7 +13,7 @@
 <body class="gravi-page">
   <a class="skip-link" href="#workbench">Skip to the workbench</a>
   <header class="gravi-header">
-    <a class="gravi-wordmark" href="gravi.html"><span class="gravi-small"><img src="assets/gravi/avatars/default-80x48.png" alt="" width="80" height="48"></span> GRAVI<span class="wordmark-note">YOUR LITTLE ORBIT BUDDY</span></a>
+    <a class="gravi-wordmark" href="gravi.html"><span class="gravi-small gravi-mark" aria-hidden="true"><img data-gravi-fallback src="assets/gravi/actions/moonstone/idle.png" alt="" width="80" height="48"><canvas data-gravi-companion width="40" height="24" hidden></canvas></span> GRAVI<span class="wordmark-note">YOUR LITTLE ORBIT BUDDY</span></a>
     <a class="outpost-return" href="index.html">Back to the outpost <span aria-hidden="true">↗</span></a>
   </header>
   <main>
@@ -26,39 +26,41 @@
       </div>
       <div class="gravi-specimen">
         <div class="specimen-top"><span>01 / THE LITTLE ONE</span><span>40 × 24 PX</span></div>
-        <div class="hero-gravi"><img src="assets/gravi/avatars/default-160x96.png" alt="Gravi: a squat floating dark body, two ivory eyes, a lavender orbit and detached bracket hands." width="320" height="192"></div>
-        <div class="specimen-bottom"><span>GRAVI</span><span>FRIENDLY BEFORE IMPRESSIVE <span aria-hidden="true">+</span></span></div>
+        <div class="hero-gravi"><img data-gravi-fallback src="assets/gravi/actions/moonstone/idle.png" alt="Gravi: floating body, two eyes, orbit and bracket hands." width="320" height="192"><canvas data-gravi-companion role="img" aria-label="Gravi idle" width="40" height="24" hidden></canvas></div>
+        <div class="specimen-bottom"><span>GRAVI</span><span data-gravi-status role="status">Ready for the next idea.</span></div>
       </div>
     </section>
+
+    <section class="gravi-dock" aria-label="Gravi preferences"><div><p class="eyebrow">MAKE YOURSELF AT HOME</p><p class="gravi-preference-note">Your colours and motion choice follow you around the outpost.</p></div><div class="gravi-preferences"><label for="workbench-gravi-theme">Gravi palette</label><select id="workbench-gravi-theme" data-gravi-theme disabled><option value="moonstone">Moonstone</option></select><button data-gravi-motion type="button" aria-pressed="true" disabled>Resume motion</button></div></section>
 
     <section class="gravi-workbench" id="workbench" aria-labelledby="workbench-title">
       <div class="workbench-heading"><div><p class="eyebrow">ONE CHARACTER / TWO WORLDS</p><h2 id="workbench-title">Pixels at home.<br><span>Brackets at work.</span></h2></div><p>The same little buddy,<br>wherever you’re building.</p></div>
       <div class="reference-selector">
         <span class="mono">DESIGN REFERENCE</span>
-        <div class="segmented" role="group" aria-label="Reference state"><button type="button" data-state="default" aria-pressed="true">Default</button><button type="button" data-state="thinking" aria-pressed="false">Thinking reference</button></div>
+        <div class="segmented" role="group" aria-label="Reference state"><button type="button" data-state="idle" aria-pressed="true">Idle</button><button type="button" data-state="rest" aria-pressed="false">Rest</button><button type="button" data-state="curious" aria-pressed="false">Curious</button><button type="button" data-state="delight" aria-pressed="false">Delight</button><button type="button" data-state="thinking" aria-pressed="false">Thinking reference</button><button type="button" data-state="working" aria-pressed="false">Working reference</button></div>
         <p id="state-note" role="status">Detached brackets. Ready for the next idea.</p>
       </div>
       <p class="reference-caption">These are still design references. In a live tool, thinking means an AI agent is working.</p>
       <div class="gravi-panels">
         <article class="gravi-panel" aria-labelledby="pixel-title">
           <div class="panel-heading"><div><span class="mono">01 / PIXEL SIDE</span><h3 id="pixel-title">A pocket-sized presence.</h3></div><span class="panel-tag">PNG + SVG</span></div>
-          <div class="pixel-stage" id="pixel-stage"><div class="pixel-image-wrap" id="pixel-image-wrap"><img id="pixel-preview" src="assets/gravi/avatars/default-160x96.png" alt="Default design reference for Gravi" width="240" height="144"><div class="pixel-grid" aria-hidden="true"></div></div><span class="stage-cross" aria-hidden="true">+</span><span class="stage-size" id="pixel-size">240 × 144 / 6×</span></div>
+          <div class="pixel-stage" id="pixel-stage"><div class="pixel-image-wrap" id="pixel-image-wrap"><img id="pixel-preview" src="assets/gravi/actions/moonstone/idle.png" alt="Idle design reference for Gravi" width="240" height="144"><div class="pixel-grid" aria-hidden="true"></div></div><span class="stage-cross" aria-hidden="true">+</span><span class="stage-size" id="pixel-size">240 × 144 / 6×</span></div>
           <div class="panel-controls"><div class="scale-choice"><label for="pixel-scale">Pixel scale</label><select id="pixel-scale"><option value="4">4×</option><option value="6" selected>6×</option><option value="8">8×</option></select></div><button id="grid-toggle" type="button" aria-pressed="false">Show grid</button></div>
-          <div class="panel-controls"><span>Preview ground</span><div class="segmented" role="group" aria-label="Preview ground"><button type="button" data-ground="solid" aria-pressed="true">Ivory</button><button type="button" data-ground="checker" aria-pressed="false">Transparency</button></div></div>
-          <div class="panel-downloads"><a id="download-png" href="assets/gravi/avatars/default-160x96.png" download="gravi-default-160x96.png">Download PNG <span aria-hidden="true">↓</span></a><a id="download-svg" href="assets/gravi/avatars/default.svg" download="gravi-default.svg">Download SVG <span aria-hidden="true">↓</span></a></div>
-          <p class="panel-footnote">Transparent exports. Ivory is only the preview ground.</p>
+          <div class="panel-controls"><span>Preview ground</span><div class="segmented" role="group" aria-label="Preview ground"><button type="button" data-ground="solid" aria-pressed="true">Palette ground</button><button type="button" data-ground="checker" aria-pressed="false">Transparency</button></div></div>
+          <div class="panel-downloads"><a id="download-png" href="assets/gravi/actions/moonstone/idle.png" download="gravi-moonstone-idle.png">Download PNG <span aria-hidden="true">↓</span></a><a id="download-svg" href="assets/gravi/actions/moonstone/idle.svg" download="gravi-moonstone-idle.svg">Download SVG <span aria-hidden="true">↓</span></a></div>
+          <p class="panel-footnote">Transparent exports. The selected palette supplies the preview ground.</p>
         </article>
 
         <article class="gravi-panel" aria-labelledby="terminal-title">
           <div class="panel-heading"><div><span class="mono">02 / TERMINAL SIDE</span><h3 id="terminal-title">A friend in the shell.</h3></div><span class="panel-tag">COLOURED PIXELS</span></div>
-          <div class="terminal-stage"><div class="terminal-titlebar"><span aria-hidden="true">● ● ●</span><span>gravi / local preview</span></div><div class="terminal-scroll"><pre id="terminal-preview" aria-label="Gravi terminal design reference">Loading Gravi…</pre></div><p class="terminal-status" id="terminal-status">REFERENCE / DEFAULT</p></div>
+          <div class="terminal-stage"><div class="terminal-titlebar"><span aria-hidden="true">● ● ●</span><span>gravi / local preview</span></div><div class="terminal-scroll"><pre id="terminal-preview" aria-label="Gravi terminal design reference">Loading Gravi…</pre></div><p class="terminal-status" id="terminal-status">REFERENCE / IDLE / ECLIPSE</p></div>
           <div class="panel-controls"><span>Terminal rendering</span><span>Coloured pixels</span></div>
           <div class="terminal-command"><label for="gravi-command">Run from the project folder</label><textarea id="gravi-command" rows="3" readonly spellcheck="false">python3 -B statusline/gravi.py --state idle --color always</textarea><button id="copy-command" type="button">Copy command <span aria-hidden="true">⧉</span></button></div>
           <p class="panel-footnote" id="copy-status" role="status">40 columns. Same pixels. A smaller orbit.</p>
         </article>
       </div>
       <p id="gravi-load-status" role="status" hidden></p>
-      <noscript><p>The default pixel reference and downloads work without JavaScript. Enable JavaScript for the controls and terminal preview.</p></noscript>
+      <noscript><p>The Moonstone idle pixel reference and downloads work without JavaScript. Enable JavaScript for the controls and terminal preview.</p></noscript>
     </section>
 
     <section class="gravi-signature" aria-label="Gravi character details"><span class="signature-brackets" aria-hidden="true">&lt; &gt;</span><p><strong>Gravi</strong> <span>/ gravity, with a friendly ending.</span><br>Two eyes. One orbit. Always curious.</p><span class="mono">V8 IS HOME.<br>THE LITTLE ONE STAYS.</span></section>

@@ -13,7 +13,9 @@
 
 import { initShell, openInitialRoute } from './exploration/shell.js';
 import { initAtmosphere } from './exploration/atmosphere.js';
+import { initGraviCompanion } from './exploration/gravi-companion.js';
 
 initShell();
 initAtmosphere();
 openInitialRoute();
+initGraviCompanion();

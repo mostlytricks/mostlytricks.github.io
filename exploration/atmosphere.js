@@ -9,13 +9,14 @@
 // Domain: exploration. Rules: .gravity/exploration/SPEC.md.
 
 import { drawPreview } from '../publishing/specimens.js';
+import { preferences, setMotionPaused, subscribePreferences } from './preferences.js';
 
 // ---- motion ----------------------------------------------------------------
 
 /** The visitor's system preference. The shell also reads it, to start a specimen paused. */
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-let atmospherePaused = reducedMotion.matches;
+let atmospherePaused = preferences().paused;
 const motionButton = document.querySelector('#motion-toggle');
 
 /** Pause or resume the ambient motion, and make the button say what pressing it will do. */
@@ -94,9 +95,8 @@ async function toggleAudio() {
 /** Set up motion, start the previews, and wire the sound button. Call once, at start-up. */
 export function initAtmosphere() {
   setMotion(atmospherePaused);
-  motionButton.addEventListener('click', () => setMotion(!atmospherePaused));
-  // Follow the system preference when it changes while the page is open.
-  reducedMotion.addEventListener('change', event => setMotion(event.matches));
+  motionButton.addEventListener('click', () => setMotionPaused(!atmospherePaused));
+  subscribePreferences(({ paused }) => setMotion(paused));
 
   previews.forEach(c => drawPreview(c));
   requestAnimationFrame(animatePreviews);

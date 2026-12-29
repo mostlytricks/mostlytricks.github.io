@@ -1,6 +1,10 @@
 // exploration: still design references, never a simulated live AI status.
+import { initGraviCompanion } from './gravi-companion.js';
+import { applyGraviTheme, loadGravi, representativePath } from './gravi-view.js';
+import { preferences, subscribePreferences } from './preferences.js';
+initGraviCompanion();
 const $ = selector => document.querySelector(selector);
-let state = 'default';
+let state = 'idle';
 let source;
 
 function select(group, value) {
@@ -25,25 +29,25 @@ function resizePixel() {
 }
 
 function update() {
-  const thinking = state === 'thinking';
+  const theme = applyGraviTheme(source);
+  const action = source.actions[state];
   select('state', state);
-  $('#state-note').textContent = thinking ? 'Brackets join the orbit. The agent-working reference.' : 'Detached brackets. Ready for the next idea.';
-  $('#pixel-preview').src = `assets/gravi/avatars/${state}-160x96.png`;
-  $('#pixel-preview').alt = `${thinking ? 'Thinking' : 'Default'} design reference for Gravi`;
+  $('#state-note').textContent = action.meaning;
+  $('#pixel-preview').src = representativePath(theme, state);
+  $('#pixel-preview').alt = `${state} design reference for Gravi`;
   for (const extension of ['png', 'svg']) {
-    const file = `${state}${extension === 'png' ? '-160x96' : ''}.${extension}`;
-    $(`#download-${extension}`).href = `assets/gravi/avatars/${file}`;
-    $(`#download-${extension}`).download = `gravi-${file}`;
+    $(`#download-${extension}`).href = representativePath(theme, state, extension);
+    $(`#download-${extension}`).download = `gravi-${theme}-${state}.${extension}`;
   }
-  $('#terminal-status').textContent = `REFERENCE / ${state.toUpperCase()}`;
-  $('#gravi-command').value = `python3 -B statusline/gravi.py --state ${thinking ? 'thinking' : 'idle'} --color always`;
-  $('#copy-status').textContent = thinking ? 'Use thinking only while an AI agent reasons.' : '40 columns. Same pixels. A smaller orbit.';
+  $('#terminal-status').textContent = `REFERENCE / ${state.toUpperCase()} / ${theme.toUpperCase()}`;
+  $('#gravi-command').value = `python3 -B statusline/gravi.py --state ${state} --theme ${theme} --color always`;
+  $('#copy-status').textContent = '40 columns. Same pixels. A smaller orbit.';
   const preview = $('#terminal-preview');
   preview.replaceChildren();
-  let rows = visibleRows(source.states[state]);
+  let rows = visibleRows(source.actions[state].frames[source.actions[state].representative].rows);
   {
     if (rows.length % 2) rows.push('.'.repeat(40));
-    const color = symbol => source.palette[symbol === '.' ? 'G' : symbol];
+    const color = symbol => source.themes[preferences().theme][symbol === '.' ? 'G' : symbol];
     for (let y = 0; y < rows.length; y += 2) {
       const line = document.createElement('span');
       line.className = 'block-row';
@@ -63,12 +67,7 @@ function update() {
 
 async function init() {
   try {
-    const response = await fetch('assets/gravi/maps.json');
-    if (!response.ok) throw new Error('Map request failed');
-    source = await response.json();
-    document.body.style.setProperty('--gravi-ground', source.palette.G);
-    document.body.style.setProperty('--gravi-accent', source.palette.L);
-    document.body.style.setProperty('--gravi-body', source.palette.B);
+    source = await loadGravi();
     document.querySelectorAll('[data-state]').forEach(button => button.addEventListener('click', () => { state = button.dataset.state; update(); }));
     document.querySelectorAll('[data-ground]').forEach(button => button.addEventListener('click', () => {
       $('#pixel-stage').dataset.ground = button.dataset.ground;
@@ -86,18 +85,22 @@ async function init() {
       try {
         await navigator.clipboard.writeText(command);
         $('#copy-status').textContent = 'Command copied. See you in the terminal.';
+        document.dispatchEvent(new CustomEvent('gravi:success'));
       } catch {
         $('#gravi-command').focus();
         $('#gravi-command').select();
         $('#copy-status').textContent = 'Select and copy the command above.';
       }
     });
-    new ResizeObserver(resizePixel).observe($('#pixel-stage'));
+    const observer = new ResizeObserver(resizePixel);
+    observer.observe($('#pixel-stage'));
+    const unsubscribe = subscribePreferences(update);
+    window.addEventListener('pagehide', event => { if (!event.persisted) { observer.disconnect(); unsubscribe(); } });
     update();
   } catch {
     $('#terminal-preview').textContent = 'Gravi could not load. Please reload to try again.';
     $('#gravi-load-status').hidden = false;
-    $('#gravi-load-status').textContent = 'Reference data could not load. The default pixel downloads still work.';
+    $('#gravi-load-status').textContent = 'Reference data could not load. The Moonstone idle downloads still work.';
     document.querySelectorAll('[data-state], [data-ground], #pixel-scale, #grid-toggle, #copy-command').forEach(control => control.disabled = true);
   }
 }

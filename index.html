@@ -43,7 +43,7 @@
   <!-- exploration: the site header — brand, main navigation, sound button.
        Sound is off until the visitor presses the button (exploration/atmosphere.js). -->
   <header class="site-header">
-    <a class="brand" href="#" aria-label="Waystation home"><span class="brand-mark" aria-hidden="true">✳</span><span>WAYSTATION<span class="brand-sub">PERSONAL RESEARCH OUTPOST</span></span></a>
+    <a class="brand" href="#" aria-label="Waystation home"><span class="brand-mascot gravi-mark" aria-hidden="true"><img data-gravi-fallback src="assets/gravi/actions/moonstone/idle.png" alt="" width="80" height="48"><canvas data-gravi-companion width="40" height="24" hidden></canvas></span><span>WAYSTATION<span class="brand-sub">PERSONAL RESEARCH OUTPOST</span></span></a>
     <nav aria-label="Main navigation">
       <a href="#experiments">Experiments</a>
       <a href="#field-notes">Field notes</a>
@@ -93,6 +93,12 @@
         </div>
         <a class="explore-link" href="#experiments">Explore the work <span aria-hidden="true">↓</span></a>
       </div>
+    </section>
+
+    <!-- exploration: the companion and preferences, shared with gravi.html. -->
+    <section class="gravi-dock" aria-label="Gravi companion">
+      <div class="gravi-dock-buddy"><span class="gravi-mark"><img data-gravi-fallback src="assets/gravi/actions/moonstone/idle.png" alt="Gravi" width="80" height="48"><canvas data-gravi-companion role="img" aria-label="Gravi idle" width="40" height="24" hidden></canvas></span><div><span class="mono">GRAVI / YOUR ORBIT BUDDY</span><p data-gravi-status role="status">Ready for the next idea.</p></div></div>
+      <div class="gravi-preferences"><label for="site-gravi-theme">Gravi palette</label><select id="site-gravi-theme" data-gravi-theme disabled><option value="moonstone">Moonstone</option></select><button data-gravi-motion type="button" aria-pressed="true" disabled>Resume motion</button><a href="gravi.html">Meet Gravi <span aria-hidden="true">↗</span></a></div>
     </section>
 
     <!-- publishing: the experiment catalog. One card per specimen in publishing/specimens.js.

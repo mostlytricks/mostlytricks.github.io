@@ -1,10 +1,10 @@
 /* exploration: Gravi's static workbench. Mascot colours arrive from maps.json. */
-.gravi-page{--gravi-ground:var(--text);--gravi-accent:var(--lavender);--gravi-body:var(--bg);background:#111219}
+.gravi-page{background:#111219}
 .gravi-page .skip-link:not(:focus){visibility:hidden}
 .gravi-header{max-width:1450px;margin:auto;padding:24px 5.5%;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line)}
 .gravi-wordmark{display:flex;align-items:center;gap:18px;font:1.5rem var(--pixel);letter-spacing:1px}
 .gravi-small{display:grid;place-items:center;width:88px;height:56px;background:var(--gravi-ground)}
-.gravi-small img{image-rendering:pixelated}
+.gravi-small img,.gravi-small canvas{image-rendering:pixelated}
 .wordmark-note{font:0.625rem/1.5 var(--mono);color:var(--muted);max-width:100px;letter-spacing:1px}
 .outpost-return{font:0.75rem var(--mono);color:var(--muted)}
 .outpost-return span{margin-left:18px;color:var(--lavender)}
@@ -17,11 +17,11 @@
 .gravi-intro-copy strong{color:var(--text);font-weight:400}
 .gravi-jump{display:inline-flex;gap:55px;align-items:center;font:0.75rem var(--mono);margin-top:22px;padding-bottom:12px;border-bottom:1px solid var(--lavender)}
 .gravi-jump span{color:var(--lavender)}
-.gravi-specimen{background:var(--gravi-ground);color:var(--bg);border:8px solid #272632;box-shadow:12px 12px 0 #080a10}
+.gravi-specimen{background:var(--gravi-ground);color:var(--gravi-ink,var(--text));border:8px solid #272632;box-shadow:12px 12px 0 #080a10}
 .specimen-top,.specimen-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px;font:0.5625rem var(--mono);letter-spacing:.6px}
 .specimen-top{border-bottom:1px solid color-mix(in srgb,var(--gravi-body) 15%,transparent)}
 .hero-gravi{height:255px;display:grid;place-items:center}
-.hero-gravi img{image-rendering:pixelated;width:320px;height:192px}
+.hero-gravi img,.hero-gravi canvas{image-rendering:pixelated;width:320px;height:192px}
 .specimen-bottom{border-top:1px solid color-mix(in srgb,var(--gravi-body) 15%,transparent)}
 .specimen-bottom>span:first-child{font:1rem var(--pixel)}
 .specimen-bottom>span:last-child>span{margin-left:10px;color:var(--gravi-accent);font-size:1rem}
@@ -50,8 +50,8 @@
 .pixel-image-wrap img{display:block;image-rendering:pixelated}
 .pixel-grid{position:absolute;inset:0;display:none;background-image:linear-gradient(to right,color-mix(in srgb,var(--gravi-body) 27%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--gravi-body) 27%,transparent) 1px,transparent 1px);background-size:var(--pixel-step,6px) var(--pixel-step,6px);pointer-events:none}
 .pixel-stage.show-grid .pixel-grid{display:block}
-.stage-cross{position:absolute;top:15px;left:17px;font:1rem var(--mono);color:var(--bg)}
-.stage-size{position:absolute;bottom:15px;right:17px;font:0.625rem var(--mono);color:var(--bg)}
+.stage-cross{position:absolute;top:15px;left:17px;font:1rem var(--mono);color:var(--gravi-ink,var(--text))}
+.stage-size{position:absolute;bottom:15px;right:17px;font:0.625rem var(--mono);color:var(--gravi-ink,var(--text))}
 .panel-controls{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:16px;font:0.75rem var(--mono);color:var(--muted);flex-wrap:wrap}
 .scale-choice{display:flex;align-items:center;gap:18px}
 .panel-controls select{background:#262633;color:var(--text);border:1px solid var(--line);padding:10px;font:0.75rem var(--mono)}
@@ -86,7 +86,7 @@
 @media(max-width:1000px){
   .gravi-intro{gap:35px;padding-top:60px}
   .wordmark-note{display:none}
-  .hero-gravi img{width:240px;height:144px}
+  .hero-gravi img,.hero-gravi canvas{width:240px;height:144px}
   .gravi-panels{gap:16px}
   .gravi-panel{padding:18px}
   .panel-tag{display:none}
@@ -96,7 +96,7 @@
   .gravi-header{padding:18px 5.5%}
   .gravi-wordmark{font-size:1rem;gap:10px}
   .gravi-small{width:60px;height:40px}
-  .gravi-small img{width:40px;height:24px}
+  .gravi-small img,.gravi-small canvas{width:40px;height:24px}
   .outpost-return{font-size:0.625rem}
   .outpost-return span{margin-left:4px}
   .gravi-intro{grid-template-columns:1fr;gap:40px;padding-top:40px;padding-bottom:50px}
@@ -117,3 +117,10 @@
   .gravi-footer{flex-direction:column;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.gravi-page{scroll-behavior:auto}.gravi-page *{scroll-behavior:auto}}
+
+.gravi-small canvas{width:80px;height:48px;image-rendering:pixelated}
+.hero-gravi canvas{image-rendering:pixelated}
+.gravi-small [hidden],.hero-gravi [hidden]{display:none}
+.gravi-preference-note{font:.75rem/1.7 var(--mono);color:var(--muted)}
+@media(max-width:1000px){.hero-gravi canvas{width:240px;height:144px}}
+@media(max-width:700px){.gravi-small canvas{width:40px;height:24px}}
